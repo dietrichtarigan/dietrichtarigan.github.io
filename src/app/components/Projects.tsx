@@ -98,16 +98,16 @@ export default function Projects() {
       {projects.map((project, index) => {
         const key = `${keyPrefix}-${index}`;
         return (
-            <div key={key} className="bg-white p-8 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors">
+            <div key={key} className="bg-white dark:bg-gray-900/60 p-8 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
               {/** Images */}
               {project.image && (
-                <div className="mb-6 rounded-lg overflow-hidden border border-gray-200">
+                <div className="mb-6 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
                   <img
                     src={project.image}
                     alt={project.title}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-52 md:h-64 object-contain bg-gray-50"
+                    className="w-full h-52 md:h-64 object-contain bg-gray-50 dark:bg-gray-800"
                   />
                 </div>
               )}
@@ -115,26 +115,26 @@ export default function Projects() {
               {project.images && project.images.length > 0 && (
                 <div className="mb-6">
                   {project.images.length === 1 && (
-                    <div className="rounded-lg overflow-hidden border border-gray-200">
+                    <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
                       <img
                         src={project.images[0]}
                         alt={`${project.title} - Image 1`}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-52 md:h-64 object-contain bg-gray-50"
+                        className="w-full h-52 md:h-64 object-contain bg-gray-50 dark:bg-gray-800"
                       />
                     </div>
                   )}
                   {project.images.length === 2 && (
                     <div className="grid md:grid-cols-2 gap-4">
                       {project.images.map((img, imgIndex) => (
-                        <div key={imgIndex} className="rounded-lg overflow-hidden border border-gray-200">
+                        <div key={imgIndex} className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
                           <img
                             src={img}
                             alt={`${project.title} - Image ${imgIndex + 1}`}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-40 md:h-48 object-contain bg-gray-50"
+                            className="w-full h-40 md:h-48 object-contain bg-gray-50 dark:bg-gray-800"
                           />
                         </div>
                       ))}
@@ -142,24 +142,24 @@ export default function Projects() {
                   )}
                   {project.images.length >= 3 && (
                     <div className="space-y-4">
-                      <div className="rounded-lg overflow-hidden border border-gray-200">
+                      <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
                         <img
                           src={project.images[0]}
                           alt={`${project.title} - Image 1`}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-48 md:h-56 object-contain bg-gray-50"
+                          className="w-full h-48 md:h-56 object-contain bg-gray-50 dark:bg-gray-800"
                         />
                       </div>
                       <div className="grid md:grid-cols-2 gap-4">
                         {project.images.slice(1).map((img, imgIndex) => (
-                          <div key={imgIndex + 1} className="rounded-lg overflow-hidden border border-gray-200">
+                          <div key={imgIndex + 1} className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
                             <img
                               src={img}
                               alt={`${project.title} - Image ${imgIndex + 2}`}
                               loading="lazy"
                               decoding="async"
-                              className="w-full h-36 md:h-44 object-contain bg-gray-50"
+                              className="w-full h-36 md:h-44 object-contain bg-gray-50 dark:bg-gray-800"
                             />
                           </div>
                         ))}
@@ -170,7 +170,7 @@ export default function Projects() {
               )}
 
               {/** Content */}
-              <h3 className="text-xl text-gray-900 mb-4">{project.title}</h3>
+              <h3 className="text-xl text-gray-900 dark:text-gray-50 mb-4">{project.title}</h3>
 
               {(() => {
                 const isExpanded = !!expandedProjects[key];
@@ -181,12 +181,12 @@ export default function Projects() {
 
                 return (
                   <>
-                    <p className="text-gray-700 leading-relaxed mb-3 whitespace-pre-line">{displayedText}</p>
+                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-3 whitespace-pre-line">{displayedText}</p>
                     {isLongDescription && (
                       <button
                         type="button"
                         onClick={() => toggleProjectDescription(key)}
-                        className="mb-6 text-sm font-medium text-[#1e3a8a] hover:underline"
+                        className="mb-6 text-sm font-medium text-[#1e3a8a] dark:text-blue-400 hover:underline"
                       >
                         {isExpanded ? "Show less" : "Read more"}
                       </button>
@@ -200,7 +200,7 @@ export default function Projects() {
                 {project.tags.map((tag, tagIndex) => (
                   <span
                     key={tagIndex}
-                    className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                    className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm"
                   >
                     {tag}
                   </span>
@@ -215,7 +215,7 @@ export default function Projects() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1e3a8a] hover:underline"
+                      className="text-[#1e3a8a] dark:text-blue-400 hover:underline"
                     >
                       {link.label} →
                     </a>
@@ -229,17 +229,17 @@ export default function Projects() {
   );
 
   return (
-    <section id="projects" className="py-24 bg-gray-50">
+    <section id="projects" className="py-24 bg-gray-50 dark:bg-gray-900/40">
       <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-2xl text-gray-900 mb-10">Selected projects</h2>
+        <h2 className="text-2xl text-gray-900 dark:text-gray-50 mb-10">Selected projects</h2>
 
         <div className="mb-16">
-          <h3 className="text-lg text-gray-700 mb-6">Instrumentation &amp; Software</h3>
+          <h3 className="text-lg text-gray-700 dark:text-gray-300 mb-6">Instrumentation &amp; Software</h3>
           {renderProjects(instrumentationProjects, "instrumentation")}
         </div>
 
         <div>
-          <h3 className="text-lg text-gray-700 mb-6">Academic Projects</h3>
+          <h3 className="text-lg text-gray-700 dark:text-gray-300 mb-6">Academic Projects</h3>
           {renderProjects(academicProjects, "academic")}
         </div>
       </div>
