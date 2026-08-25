@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dietrich Pepalem Tarigan</title>
+  </head>
+  <body>
+    <script>
+      // GitHub Pages is a static host with no server-side routing, so any
+      // direct/deep link (e.g. /admin, /admin/) 404s by default — this is
+      // GitHub's generic 404 page. Bounce known app routes back into the
+      // single-page app's hash-based route so they still work; anything
+      // else goes to the homepage.
+      var path = window.location.pathname.replace(/\/+$/, "");
+      if (path === "/admin") {
+        window.location.replace("/#admin");
+      } else {
+        window.location.replace("/");
+      }
+    </script>
+  </body>
+</html>

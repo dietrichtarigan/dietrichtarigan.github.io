@@ -57,7 +57,7 @@ Pages sekalipun karena tidak butuh server sendiri.
 
 ### Cara pakai
 
-1. Buka `https://<domain-situs-kamu>/#admin`.
+1. Buka `https://<domain-situs-kamu>/admin` (atau `/#admin` — keduanya jalan; `/admin` otomatis dialihkan ke `/#admin` lewat `public/404.html`, karena GitHub Pages adalah hosting statis tanpa routing server).
 2. Login dengan **GitHub Personal Access Token**:
    - Buat di GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**.
    - Batasi **Repository access** hanya ke repo `dietrichtarigan.github.io` ini.
