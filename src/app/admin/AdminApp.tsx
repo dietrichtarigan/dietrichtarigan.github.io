@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getDefaultContent, CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useContent";
+import { CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useContent";
 import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError } from "./github";
 
 const TOKEN_STORAGE_KEY = "site-admin-token";
@@ -48,6 +48,13 @@ function ListEditor<T extends Record<string, string>>({
   };
   const remove = (index: number) => onChange(items.filter((_, i) => i !== index));
   const add = () => onChange([...items, { ...emptyItem }]);
+  const move = (index: number, dir: -1 | 1) => {
+    const target = index + dir;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
 
   return (
     <div className="mb-8">
@@ -58,6 +65,24 @@ function ListEditor<T extends Record<string, string>>({
       <div className="space-y-4">
         {items.map((item, i) => (
           <div key={i} className="border border-gray-200 rounded-md p-4 bg-gray-50">
+            <div className="flex justify-end gap-3 mb-2">
+              <button
+                onClick={() => move(i, -1)}
+                disabled={i === 0}
+                className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:hover:text-gray-500"
+                aria-label="Pindah ke atas"
+              >
+                ↑ Naik
+              </button>
+              <button
+                onClick={() => move(i, 1)}
+                disabled={i === items.length - 1}
+                className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:hover:text-gray-500"
+                aria-label="Pindah ke bawah"
+              >
+                ↓ Turun
+              </button>
+            </div>
             {fields.map((f) => (
               <Field
                 key={String(f.key)}
@@ -76,11 +101,24 @@ function ListEditor<T extends Record<string, string>>({
   );
 }
 
+/** Recursively counts fields whose values differ between two content trees. */
+function countChanges(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return 1;
+  const keys = new Set([...Object.keys(a as object), ...Object.keys(b as object)]);
+  let total = 0;
+  keys.forEach((k) => {
+    total += countChanges((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]);
+  });
+  return total;
+}
+
 export default function AdminApp() {
   const [token, setToken] = useState<string>(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) ?? "");
   const [tokenInput, setTokenInput] = useState("");
   const [login, setLogin] = useState<string | null>(null);
   const [content, setContent] = useState<SiteContent | null>(null);
+  const [publishedContent, setPublishedContent] = useState<SiteContent | null>(null);
   const [sha, setSha] = useState<string>("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -92,6 +130,7 @@ export default function AdminApp() {
       .then(() => fetchContentFile(token))
       .then(({ content, sha }) => {
         setContent(content as SiteContent);
+        setPublishedContent(content as SiteContent);
         setSha(sha);
         setStatus({ kind: "idle" });
       })
@@ -129,6 +168,8 @@ export default function AdminApp() {
     setStatus({ kind: "success", message: "Draft lokal dihapus. Halaman utama kembali ke versi terpublish." });
   };
 
+  const changeCount = content && publishedContent ? countChanges(publishedContent, content) : 0;
+
   const publish = async () => {
     if (!content) return;
     setStatus({ kind: "loading", message: "Menyimpan ke GitHub…" });
@@ -136,6 +177,7 @@ export default function AdminApp() {
       await commitContentFile(token, content, sha, "Update site content via admin dashboard");
       const fresh = await fetchContentFile(token);
       setSha(fresh.sha);
+      setPublishedContent(fresh.content as SiteContent);
       localStorage.removeItem(CONTENT_PREVIEW_STORAGE_KEY);
       setStatus({ kind: "success", message: "Tersimpan! GitHub Actions sedang build & deploy ulang situs (biasanya 1-2 menit)." });
     } catch (e) {
@@ -297,12 +339,19 @@ export default function AdminApp() {
           <Field label="Lokasi" value={content.contact.location} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, location: v } })} />
         </section>
 
+        {changeCount > 0 && (
+          <div className="mb-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-4 py-2">
+            {changeCount} field berubah dari versi terpublish di GitHub, belum dipublikasikan.
+          </div>
+        )}
+
         <div className="flex gap-3 sticky bottom-6">
           <button
             onClick={publish}
-            className="px-6 py-3 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors shadow-lg"
+            disabled={changeCount === 0}
+            className="px-6 py-3 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] disabled:opacity-40 disabled:hover:bg-[#1e3a8a] transition-colors shadow-lg"
           >
-            Publikasikan ke GitHub
+            Publikasikan ke GitHub{changeCount > 0 ? ` (${changeCount})` : ""}
           </button>
           <button
             onClick={clearPreview}
@@ -311,7 +360,7 @@ export default function AdminApp() {
             Batalkan draft lokal
           </button>
           <button
-            onClick={() => setContent(getDefaultContent())}
+            onClick={() => publishedContent && setContent(publishedContent)}
             className="px-6 py-3 border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
           >
             Reset ke versi terpublish

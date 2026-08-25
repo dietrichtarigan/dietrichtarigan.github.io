@@ -9,21 +9,24 @@ import Skills from "./components/Certifications";
 import PersonalNote from "./components/PersonalNote";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Reveal from "./components/Reveal";
+import BackToTop from "./components/BackToTop";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-[#0a0a0a] transition-colors duration-300">
       <Navigation />
       <Hero />
-      <About />
-      <ResearchInterests />
-      <ResearchProjects />
-      <Projects />
-      <Experience />
-      <Skills />
-      <PersonalNote />
-      <Contact />
+      <Reveal><About /></Reveal>
+      <Reveal><ResearchInterests /></Reveal>
+      <Reveal><ResearchProjects /></Reveal>
+      <Reveal><Projects /></Reveal>
+      <Reveal><Experience /></Reveal>
+      <Reveal><Skills /></Reveal>
+      <Reveal><PersonalNote /></Reveal>
+      <Reveal><Contact /></Reveal>
       <Footer />
+      <BackToTop />
     </div>
   );
 }
