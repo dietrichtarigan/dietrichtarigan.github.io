@@ -26,10 +26,6 @@
       "description": "Actively pursued in my undergraduate thesis: micromagnetic simulation of skyrmion and bubble-domain nucleation in Fe₃GaTe₂."
     },
     {
-      "title": "Transport Measurements in Topological Materials",
-      "description": "Target of my upcoming research internship at AMEX Lab, POSTECH, on van der Waals and topological magnetic materials."
-    },
-    {
       "title": "Magneto-Optical & Electrical Characterization",
       "description": "Developed through my BRIN internship: polar MOKE analysis and Keithley-based I–V/FET measurement instrumentation."
     }
@@ -62,14 +58,55 @@
     }
   ],
   "skillGroups": [
-    { "title": "Simulation", "icon": "Cpu", "items": ["MuMax3 (GPU micromagnetics)", "LLG equation solvers", "GPU cluster job management"] },
-    { "title": "Programming", "icon": "Code2", "items": ["Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)", "C++ (ImGui, SFML)", "Embedded C (Arduino, ESP32)"] },
-    { "title": "Experimental", "icon": "FlaskConical", "items": ["Polar MOKE microscopy", "I–V & FET characterization", "Helmholtz coil calibration"] },
-    { "title": "Tools", "icon": "Wrench", "items": ["Git", "LaTeX", "GPIB / PyVISA", "Linux / HPC"] }
+    {
+      "title": "Simulation",
+      "icon": "Cpu",
+      "items": [
+        "MuMax3 (GPU micromagnetics)",
+        "LLG equation solvers",
+        "GPU cluster job management"
+      ]
+    },
+    {
+      "title": "Programming",
+      "icon": "Code2",
+      "items": [
+        "Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)",
+        "C++ (ImGui, SFML)",
+        "Embedded C (Arduino, ESP32)"
+      ]
+    },
+    {
+      "title": "Experimental",
+      "icon": "FlaskConical",
+      "items": [
+        "Polar MOKE microscopy",
+        "I–V & FET characterization",
+        "Helmholtz coil calibration"
+      ]
+    },
+    {
+      "title": "Tools",
+      "icon": "Wrench",
+      "items": [
+        "Git",
+        "LaTeX",
+        "GPIB / PyVISA",
+        "Linux / HPC"
+      ]
+    }
   ],
   "coursework": [
-    { "title": "Modern Topics in Condensed Matter Physics", "issuer": "University of Colorado Boulder · Coursera", "link": "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30" },
-    { "title": "Introduction to Quantum Information", "issuer": "KAIST · Coursera", "link": "https://coursera.org/share/d08361620156673e60535ddf44f5ec37" }
+    {
+      "title": "Modern Topics in Condensed Matter Physics",
+      "issuer": "University of Colorado Boulder · Coursera",
+      "link": "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30"
+    },
+    {
+      "title": "Introduction to Quantum Information",
+      "issuer": "KAIST · Coursera",
+      "link": "https://coursera.org/share/d08361620156673e60535ddf44f5ec37"
+    }
   ],
   "personalNote": {
     "heading": "A small note outside physics",
