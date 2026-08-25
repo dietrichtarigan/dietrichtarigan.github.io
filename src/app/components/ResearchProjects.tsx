@@ -1,12 +1,17 @@
+import { useContent } from "../content/useContent";
+import LazyImage from "./LazyImage";
+
 const BASE = import.meta.env.BASE_URL;
 
 export default function ResearchProjects() {
+  const { researchThesis: thesis } = useContent();
+
   return (
     <section id="research" className="py-24 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-6">
         <div className="mb-10">
-          <div className="text-sm uppercase tracking-[0.14em] text-[#1e3a8a] mb-2">Undergraduate Thesis · Active Research</div>
-          <h2 className="text-2xl text-gray-900 dark:text-gray-50">Micromagnetic Simulation of Skyrmion Nucleation in Fe₃GaTe₂</h2>
+          <div className="text-sm uppercase tracking-[0.14em] text-[#1e3a8a] mb-2">{thesis.badge}</div>
+          <h2 className="text-2xl text-gray-900 dark:text-gray-50">{thesis.title}</h2>
         </div>
 
         <div className="bg-white dark:bg-gray-900/60 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden">
@@ -23,16 +28,10 @@ export default function ResearchProjects() {
             </div>
             <div className="p-8 flex flex-col justify-center">
               <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                Fe₃GaTe₂ (FGaT) is a van der Waals ferromagnet with strong perpendicular magnetic
-                anisotropy and a Curie temperature near room temperature, making it a strong
-                candidate host for room-temperature skyrmions. My thesis uses GPU-accelerated
-                micromagnetic simulation (MuMax3, solving the Landau–Lifshitz–Gilbert equation) to
-                study skyrmion and bubble-domain nucleation in FGaT thin films under field-cooling
-                protocols, with interfacial Dzyaloshinskii–Moriya interaction (DMI) included via an
-                adjacent heavy-metal/Au layer.
+                {thesis.intro}
               </p>
               <div className="flex flex-wrap gap-2">
-                {["MuMax3", "GPU Cluster", "LLG Equation", "Field-Cooling Protocols", "Interfacial DMI", "Van der Waals Magnets"].map((tag) => (
+                {thesis.tags.map((tag) => (
                   <span key={tag} className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm">{tag}</span>
                 ))}
               </div>
@@ -41,7 +40,7 @@ export default function ResearchProjects() {
 
           <div className="p-8">
             <div className="text-sm text-gray-600 dark:text-gray-400 mb-8">
-              Supervised by Prof. Agung Nugroho (ITB) &amp; Dr. Joko Suwardy (BRIN)
+              {thesis.supervisors}
             </div>
 
             {/* Simulation outputs */}
@@ -63,7 +62,7 @@ export default function ResearchProjects() {
                 </div>
               </div>
               <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <img
+                <LazyImage
                   src={`${BASE}media/research/skyrmion-capsule-nucleation.gif`}
                   alt="Domain nucleation animation in a capsule-shaped FGaT geometry"
                   loading="lazy"
@@ -80,7 +79,7 @@ export default function ResearchProjects() {
             <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-4">Quantitative results</h3>
             <div className="grid md:grid-cols-2 gap-6 mb-10">
               <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <img
+                <LazyImage
                   src={`${BASE}media/research/fgat-hysteresis-plot.png`}
                   alt="FGaT M-H hysteresis loop from MuMax3 simulation, coercive field ~450 mT"
                   loading="lazy"
@@ -92,7 +91,7 @@ export default function ResearchProjects() {
                 </div>
               </div>
               <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <img
+                <LazyImage
                   src={`${BASE}media/research/benchmark-all-materials.png`}
                   alt="Hysteresis benchmark comparison across Co, Fe, Ni, FePt, FGaT, MnSi, FGT, CGT, and iDMI multilayer stacks"
                   loading="lazy"
@@ -109,9 +108,7 @@ export default function ResearchProjects() {
             {/* Benchmark validation videos */}
             <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-4">Benchmark validation: domain dynamics across magnetic systems</h3>
             <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Before running FGaT-specific studies, the same MuMax3 pipeline was validated against
-              literature behavior for materials spanning soft ferromagnets to skyrmion-hosting and
-              interfacial-DMI multilayer systems.
+              {thesis.benchmarkIntro}
             </p>
             <div className="grid md:grid-cols-2 gap-6 mb-10">
               <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
@@ -149,10 +146,9 @@ export default function ResearchProjects() {
             {/* Status & challenges */}
             <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-3">Status &amp; active challenges</h3>
             <ul className="text-gray-700 dark:text-gray-300 leading-relaxed space-y-2 list-disc pl-5">
-              <li>Benchmark validation against literature hysteresis behavior completed across 9+ reference magnetic systems.</li>
-              <li>Baseline FGaT hysteresis and bubble-domain nucleation established under field-cooling.</li>
-              <li>Currently investigating skyrmion metastability near κ ≈ 0.48 (the ratio of DMI energy to the geometric-mean exchange/anisotropy energy), where bubble and skyrmion phases compete.</li>
-              <li>Next: thickness-dependent domain structure sweep and strain-coupling effects at the Au/FGaT interface.</li>
+              {thesis.statusChallenges.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
             </ul>
           </div>
         </div>

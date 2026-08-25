@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useContent";
-import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError, ShaConflictError } from "./github";
+import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError, ShaConflictError, REPO_OWNER, REPO_NAME, REPO_BRANCH, CONTENT_PATH } from "./github";
 
 const TOKEN_STORAGE_KEY = "site-admin-token";
 
@@ -92,6 +92,97 @@ function ListEditor<T extends Record<string, string>>({
                 onChange={(v) => update(i, f.key, v)}
               />
             ))}
+            <button onClick={() => remove(i)} className="text-sm text-red-600 hover:underline">Hapus</button>
+          </div>
+        ))}
+        {items.length === 0 && <div className="text-sm text-gray-500">Belum ada item.</div>}
+      </div>
+    </div>
+  );
+}
+
+type ProjectItem = {
+  title: string;
+  description: string;
+  tags: string[];
+  links: { label: string; url: string }[];
+  imageKey?: string;
+  imageKeys?: string[];
+};
+
+/**
+ * Editor for Projects/Research project cards. Title, description, tags and
+ * links are editable; the photo(s) attached to each card are not — they're
+ * bundled image files in the repo, referenced by key, so swapping them
+ * means replacing a file in src/imports and is still a code change.
+ */
+function ProjectListEditor({
+  title,
+  items,
+  onChange,
+}: {
+  title: string;
+  items: ProjectItem[];
+  onChange: (items: ProjectItem[]) => void;
+}) {
+  const update = (index: number, patch: Partial<ProjectItem>) => {
+    const next = [...items];
+    next[index] = { ...next[index], ...patch };
+    onChange(next);
+  };
+  const remove = (index: number) => onChange(items.filter((_, i) => i !== index));
+  const add = () => onChange([...items, { title: "", description: "", tags: [], links: [] }]);
+  const move = (index: number, dir: -1 | 1) => {
+    const target = index + dir;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  const linksToText = (links: ProjectItem["links"]) => links.map((l) => `${l.label} | ${l.url}`).join("\n");
+  const textToLinks = (text: string): ProjectItem["links"] =>
+    text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [label, url] = line.split("|").map((s) => s.trim());
+        return { label: label || "Link", url: url || "" };
+      });
+
+  const imageLabel = (item: ProjectItem) =>
+    item.imageKey ? item.imageKey : item.imageKeys?.length ? item.imageKeys.join(", ") : "(tidak ada foto)";
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-lg text-gray-900">{title}</h3>
+        <button onClick={add} className="text-sm text-[#1e3a8a] hover:underline">+ Tambah</button>
+      </div>
+      <div className="space-y-4">
+        {items.map((item, i) => (
+          <div key={i} className="border border-gray-200 rounded-md p-4 bg-gray-50">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-xs text-gray-500">Foto: {imageLabel(item)} (ganti lewat kode)</div>
+              <div className="flex gap-3">
+                <button onClick={() => move(i, -1)} disabled={i === 0} className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30">↑ Naik</button>
+                <button onClick={() => move(i, 1)} disabled={i === items.length - 1} className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30">↓ Turun</button>
+              </div>
+            </div>
+            <Field label="Judul" value={item.title} onChange={(v) => update(i, { title: v })} />
+            <Field label="Deskripsi" textarea value={item.description} onChange={(v) => update(i, { description: v })} />
+            <Field
+              label="Tags (pisahkan dengan koma)"
+              value={item.tags.join(", ")}
+              onChange={(v) => update(i, { tags: v.split(",").map((t) => t.trim()).filter(Boolean) })}
+            />
+            <Field
+              label={'Links (satu per baris, format: Label | https://url)'}
+              textarea
+              value={linksToText(item.links)}
+              onChange={(v) => update(i, { links: textToLinks(v) })}
+            />
             <button onClick={() => remove(i)} className="text-sm text-red-600 hover:underline">Hapus</button>
           </div>
         ))}
@@ -252,6 +343,14 @@ export default function AdminApp() {
             <a href="./" target="_blank" rel="noopener noreferrer" className="text-sm text-[#1e3a8a] hover:underline">
               Lihat pratinjau ↗
             </a>
+            <a
+              href={`https://github.com/${REPO_OWNER}/${REPO_NAME}/commits/${REPO_BRANCH}/${CONTENT_PATH}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-[#1e3a8a] hover:underline"
+            >
+              Riwayat perubahan ↗
+            </a>
             <button onClick={handleLogout} className="text-sm text-gray-600 hover:underline">Keluar</button>
           </div>
         </div>
@@ -338,6 +437,46 @@ export default function AdminApp() {
         </section>
 
         <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
+          <h2 className="text-lg text-gray-900 mb-4">Riset Skripsi (Research)</h2>
+          <Field label="Label badge" value={content.researchThesis.badge} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, badge: v } })} />
+          <Field label="Judul" value={content.researchThesis.title} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, title: v } })} />
+          <Field label="Pengantar" textarea value={content.researchThesis.intro} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, intro: v } })} />
+          <Field
+            label="Tags (pisahkan dengan koma)"
+            value={content.researchThesis.tags.join(", ")}
+            onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, tags: v.split(",").map((t) => t.trim()).filter(Boolean) } })}
+          />
+          <Field label="Pembimbing" value={content.researchThesis.supervisors} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, supervisors: v } })} />
+          <Field label="Pengantar benchmark" textarea value={content.researchThesis.benchmarkIntro} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, benchmarkIntro: v } })} />
+          <Field
+            label="Status & tantangan (satu per baris)"
+            textarea
+            value={content.researchThesis.statusChallenges.join("\n")}
+            onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, statusChallenges: v.split("\n").map((s) => s.trim()).filter(Boolean) } })}
+          />
+          <p className="text-xs text-gray-500">
+            Galeri foto/video simulasi di section ini masih diedit lewat kode (banyak berkas media besar).
+          </p>
+        </section>
+
+        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
+          <h2 className="text-lg text-gray-900 mb-1">Projects</h2>
+          <p className="text-xs text-gray-500 mb-4">
+            Foto tiap proyek masih diedit lewat kode (file media di repo). Judul, deskripsi, tags, dan link bisa diedit di sini.
+          </p>
+          <ProjectListEditor
+            title="Instrumentation & Software"
+            items={content.projects.instrumentation}
+            onChange={(items) => savePreview({ ...content, projects: { ...content.projects, instrumentation: items } })}
+          />
+          <ProjectListEditor
+            title="Academic Projects"
+            items={content.projects.academic}
+            onChange={(items) => savePreview({ ...content, projects: { ...content.projects, academic: items } })}
+          />
+        </section>
+
+        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
           <h2 className="text-lg text-gray-900 mb-4">Catatan Pribadi</h2>
           <Field label="Judul" value={content.personalNote.heading} onChange={(v) => savePreview({ ...content, personalNote: { ...content.personalNote, heading: v } })} />
           <Field
@@ -391,8 +530,9 @@ export default function AdminApp() {
         <p className="text-xs text-gray-500 mt-4">
           Perubahan di atas otomatis tersimpan sebagai draft lokal di browser ini dan langsung terlihat di
           tab pratinjau. Klik "Publikasikan ke GitHub" untuk commit permanen — GitHub Actions akan build &
-          deploy ulang otomatis. Bagian galeri proyek (foto/video riset & proyek) masih diedit lewat kode
-          karena berisi berkas media, bukan teks.
+          deploy ulang otomatis. Foto/video (di Projects &amp; Research) masih diganti lewat kode karena
+          berupa berkas media, bukan teks — kalau salah edit dan sudah publish, cek "Riwayat perubahan" di
+          atas untuk melihat atau membalikkan versi sebelumnya lewat GitHub.
         </p>
       </main>
     </div>

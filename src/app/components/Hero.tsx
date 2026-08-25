@@ -9,10 +9,19 @@ export default function Hero() {
   };
 
   return (
-    <section className="min-h-screen flex items-center pt-20">
+    <section className="min-h-screen flex items-center pt-20 relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_75%_20%,rgba(30,58,138,0.08),transparent)] dark:bg-[radial-gradient(ellipse_60%_50%_at_75%_20%,rgba(59,130,246,0.12),transparent)]"
+      />
       <div className="max-w-7xl mx-auto px-6 py-20">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div>
+            <span className="inline-flex items-center gap-2 px-3 py-1 mb-6 rounded-full bg-[#1e3a8a]/10 dark:bg-blue-500/10 text-[#1e3a8a] dark:text-blue-400 text-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1e3a8a] dark:bg-blue-400" />
+              Open to research internships
+            </span>
+
             <h1 className="text-4xl md:text-5xl text-gray-900 dark:text-gray-50 mb-6" style={{ lineHeight: '1.15', letterSpacing: '-0.025em' }}>
               {hero.headline}
             </h1>
