@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useContent";
-import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError } from "./github";
+import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError, ShaConflictError } from "./github";
 
 const TOKEN_STORAGE_KEY = "site-admin-token";
 
@@ -174,14 +174,35 @@ export default function AdminApp() {
     if (!content) return;
     setStatus({ kind: "loading", message: "Menyimpan ke GitHub…" });
     try {
-      await commitContentFile(token, content, sha, "Update site content via admin dashboard");
-      const fresh = await fetchContentFile(token);
-      setSha(fresh.sha);
-      setPublishedContent(fresh.content as SiteContent);
+      // The PUT response already carries the new file's sha, so we use it
+      // directly instead of doing a second GET — that second round-trip
+      // used to be a failure point: if it errored after the commit had
+      // already succeeded, the UI was left pointing at a stale sha and
+      // every retry would fail with a sha-mismatch error.
+      const { sha: newSha } = await commitContentFile(token, content, sha, "Update site content via admin dashboard");
+      setSha(newSha);
+      setPublishedContent(content);
       localStorage.removeItem(CONTENT_PREVIEW_STORAGE_KEY);
       setStatus({ kind: "success", message: "Tersimpan! GitHub Actions sedang build & deploy ulang situs (biasanya 1-2 menit)." });
     } catch (e) {
-      setStatus({ kind: "error", message: e instanceof GitHubApiError ? e.message : "Gagal menyimpan." });
+      if (e instanceof ShaConflictError) {
+        // Our local sha is stale (most often: this exact publish already
+        // went through once before and we just didn't hear back). Refetch
+        // the current sha from GitHub — keeping the user's edits intact —
+        // so the next click can succeed instead of failing forever.
+        try {
+          const fresh = await fetchContentFile(token);
+          setSha(fresh.sha);
+          setStatus({
+            kind: "error",
+            message: "Versi di GitHub sudah berubah sejak dashboard dimuat (kemungkinan publish sebelumnya sempat berhasil). Draft kamu aman — klik \"Publikasikan ke GitHub\" sekali lagi untuk menyimpan.",
+          });
+        } catch {
+          setStatus({ kind: "error", message: "Gagal menyimpan dan gagal memuat ulang versi terbaru. Coba muat ulang halaman." });
+        }
+      } else {
+        setStatus({ kind: "error", message: e instanceof GitHubApiError ? e.message : "Gagal menyimpan." });
+      }
     }
   };
 

@@ -40,12 +40,14 @@ export async function fetchContentFile(token: string): Promise<{ content: unknow
   return { content: JSON.parse(decoded), sha: data.sha };
 }
 
+export class ShaConflictError extends GitHubApiError {}
+
 export async function commitContentFile(
   token: string,
   newContent: unknown,
   previousSha: string,
   message: string
-): Promise<void> {
+): Promise<{ sha: string }> {
   const json = JSON.stringify(newContent, null, 2) + "\n";
   const base64 = btoa(unescape(encodeURIComponent(json)));
 
@@ -65,6 +67,17 @@ export async function commitContentFile(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new GitHubApiError(body.message || `Gagal menyimpan ke GitHub (${res.status}).`);
+    const msg: string = body.message || `Gagal menyimpan ke GitHub (${res.status}).`;
+    // GitHub returns 409/422 with a message like "...does not match ..."
+    // when the sha we sent is stale — i.e. the file changed on GitHub
+    // since we last fetched it (most commonly: our own previous publish
+    // succeeded but the client's local sha was never refreshed).
+    if (res.status === 409 || res.status === 422 || /sha/i.test(msg)) {
+      throw new ShaConflictError(msg);
+    }
+    throw new GitHubApiError(msg);
   }
+
+  const data = await res.json();
+  return { sha: data.content.sha as string };
 }
