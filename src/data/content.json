@@ -1,0 +1,93 @@
+{
+  "site": {
+    "name": "Dietrich Pepalem Tarigan",
+    "tagline": "Personal Website",
+    "email": "tarigandietrich@gmail.com",
+    "footerUpdated": "Updated June 16, 2026"
+  },
+  "hero": {
+    "headline": "Physics undergraduate working on skyrmion physics in van der Waals magnets.",
+    "body": "I'm Dietrich Pepalem Tarigan, a final-year Physics undergraduate at Institut Teknologi Bandung working on micromagnetic simulation of skyrmion nucleation in Fe₃GaTe₂, a van der Waals ferromagnet, for my undergraduate thesis under Prof. Agung Nugroho (ITB) and Dr. Joko Suwardy (BRIN). My work combines GPU-accelerated LLG simulation (MuMax3) with magneto-optical characterization (polar MOKE). I will be conducting research at AMEX Lab (Advanced Materials and Extreme Conditions), POSTECH, on transport measurements in topological and van der Waals magnetic materials.",
+    "cvUrl": "https://drive.google.com/file/d/1Q41BNiGLUxicsiqvFuU14vr-ATra1WuH/view?usp=sharing"
+  },
+  "about": {
+    "heading": "A path that became clearer over time",
+    "paragraphsLeft": [
+      "My path into physics did not begin in a perfectly straight line. I spent a lot of time around control systems, electronics, programming, and technical student projects before I understood more clearly what kind of work I wanted to grow into.",
+      "During my research internship at BRIN, I worked with magnetic and electronic measurement workflows — magneto-optical Kerr microscopy, Keithley-based I–V characterization, and Helmholtz coil field control — and that experience changed something for me."
+    ],
+    "paragraphsRight": [
+      "It was the first time I felt that building systems and doing physics could meet in the same place. Since then, I have been trying to move more seriously toward quantum devices, low-dimensional systems, and experimental research."
+    ]
+  },
+  "researchInterests": [
+    {
+      "title": "Van der Waals Magnetics & Skyrmion Physics",
+      "description": "Actively pursued in my undergraduate thesis: micromagnetic simulation of skyrmion and bubble-domain nucleation in Fe₃GaTe₂."
+    },
+    {
+      "title": "Transport Measurements in Topological Materials",
+      "description": "Target of my upcoming research internship at AMEX Lab, POSTECH, on van der Waals and topological magnetic materials."
+    },
+    {
+      "title": "Magneto-Optical & Electrical Characterization",
+      "description": "Developed through my BRIN internship: polar MOKE analysis and Keithley-based I–V/FET measurement instrumentation."
+    }
+  ],
+  "experience": [
+    {
+      "title": "Incoming Research Intern",
+      "organization": "AMEX Lab (Advanced Materials and Extreme Conditions), POSTECH",
+      "description": "Will be conducting research on transport measurements in topological and van der Waals magnetic materials, under Prof. Jun Sung Kim."
+    },
+    {
+      "title": "Research Intern",
+      "organization": "BRIN",
+      "description": "Developed a Python instrumentation suite for the Keithley 2450 SMU (GPIB/PyVISA) for automated I–V and FET characterization; built an OpenCV-based ROI analyzer for polar MOKE video measurements of van der Waals magnetic thin films; assisted with Helmholtz coil calibration for out-of-plane field control."
+    },
+    {
+      "title": "Teaching Assistant",
+      "organization": "Electromagnetic Fields",
+      "description": "Supported undergraduate tutorial sessions and problem-solving discussions in introductory electromagnetics."
+    },
+    {
+      "title": "Laboratory Assistant",
+      "organization": "Introductory Physics 1",
+      "description": "Helped with experiment preparation, student guidance, basic calibration checks, and lab session support."
+    },
+    {
+      "title": "Leadership and Outreach",
+      "organization": "CareerHIMAFI & GRAVITON",
+      "description": "Contributed to student initiatives through CareerHIMAFI and helped lead a quantum-technology-themed student magazine, GRAVITON."
+    }
+  ],
+  "skillGroups": [
+    { "title": "Simulation", "icon": "Cpu", "items": ["MuMax3 (GPU micromagnetics)", "LLG equation solvers", "GPU cluster job management"] },
+    { "title": "Programming", "icon": "Code2", "items": ["Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)", "C++ (ImGui, SFML)", "Embedded C (Arduino, ESP32)"] },
+    { "title": "Experimental", "icon": "FlaskConical", "items": ["Polar MOKE microscopy", "I–V & FET characterization", "Helmholtz coil calibration"] },
+    { "title": "Tools", "icon": "Wrench", "items": ["Git", "LaTeX", "GPIB / PyVISA", "Linux / HPC"] }
+  ],
+  "coursework": [
+    { "title": "Modern Topics in Condensed Matter Physics", "issuer": "University of Colorado Boulder · Coursera", "link": "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30" },
+    { "title": "Introduction to Quantum Information", "issuer": "KAIST · Coursera", "link": "https://coursera.org/share/d08361620156673e60535ddf44f5ec37" }
+  ],
+  "personalNote": {
+    "heading": "A small note outside physics",
+    "paragraphs": [
+      "I believe there is a fundamental connection between music and physics. Music is part of nature, and nature is governed by physical laws. Whenever I play the piano—which I do every day—I feel as though I am stepping into a hidden realm, where sound, emotion, structure, and motion become one. Perhaps it is something like entering Fourier space, or where what seems ordinary begins to reveal its hidden patterns. I do not fully know. To me, it remains a beautiful mystery.",
+      "My journey into physics also feels like a calling from a higher power. I was not someone who always understood physics, nor did I fall in love with science from the beginning. That love grew slowly after I entered university, and for that I am deeply grateful for all His blessings. Through physics, I began to see myself not as separate from nature, but as part of something much greater: humanity, the universe, and the deeper order that holds everything together.",
+      "Because of this, I have chosen to devote myself to uncovering a small fraction of nature's mysteries, especially the mysteries of the quantum world. I believe that the search for truth through science is not only an intellectual pursuit, but also a way to serve. If science can reveal even a small part of the beauty of creation, then perhaps it can also bring goodness, joy, and blessing to the world.",
+      "I hope to forge my own path in this search for truth, and I hope that one day my work can contribute something meaningful to humankind."
+    ],
+    "closing": "As it was in the beginning, is now, and ever shall be. World without end. Amen."
+  },
+  "contact": {
+    "heading": "Get in touch",
+    "body": "If you'd like to talk about research, projects, or possible collaboration, feel free to reach out. I am also open to internship opportunities, including research internships, scientific internships, and project-based collaborations.",
+    "email": "tarigandietrich@gmail.com",
+    "github": "dietrichtarigan",
+    "linkedin": "dietrich-tarigan-766a641b7",
+    "linkedinDisplay": "dietrich-tarigan",
+    "location": "Bandung, Indonesia"
+  }
+}

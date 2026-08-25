@@ -1,20 +1,21 @@
 import { Mail, Github, Linkedin, MapPin } from "lucide-react";
+import { useContent } from "../content/useContent";
 
 export default function Contact() {
+  const { contact } = useContent();
+
   return (
     <section id="contact" className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-6">
-        <h2 className="text-2xl text-gray-900 mb-8">Get in touch</h2>
+        <h2 className="text-2xl text-gray-900 mb-8">{contact.heading}</h2>
 
         <p className="text-lg text-gray-700 mb-10 max-w-2xl" style={{ lineHeight: '1.7' }}>
-          If you'd like to talk about research, projects, or possible collaboration, feel free to reach out.
-          I am also open to internship opportunities, including research internships, scientific internships,
-          and project-based collaborations.
+          {contact.body}
         </p>
 
         <div className="grid md:grid-cols-2 gap-6 max-w-3xl">
           <a
-            href="mailto:tarigandietrich@gmail.com"
+            href={`mailto:${contact.email}`}
             className="group p-6 bg-white rounded-lg border border-gray-200 hover:border-[#1e3a8a] hover:shadow-md transition-all flex items-start gap-4"
           >
             <div className="w-12 h-12 rounded-full bg-[#1e3a8a]/10 flex items-center justify-center group-hover:bg-[#1e3a8a] transition-colors flex-shrink-0">
@@ -22,12 +23,12 @@ export default function Contact() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">Email</div>
-              <div className="text-gray-900 break-words">tarigandietrich@gmail.com</div>
+              <div className="text-gray-900 break-words">{contact.email}</div>
             </div>
           </a>
 
           <a
-            href="https://github.com/dietrichtarigan"
+            href={`https://github.com/${contact.github}`}
             target="_blank"
             rel="noopener noreferrer"
             className="group p-6 bg-white rounded-lg border border-gray-200 hover:border-[#1e3a8a] hover:shadow-md transition-all flex items-start gap-4"
@@ -37,12 +38,12 @@ export default function Contact() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">GitHub</div>
-              <div className="text-gray-900">dietrichtarigan</div>
+              <div className="text-gray-900">{contact.github}</div>
             </div>
           </a>
 
           <a
-            href="https://linkedin.com/in/dietrich-tarigan-766a641b7"
+            href={`https://linkedin.com/in/${contact.linkedin}`}
             target="_blank"
             rel="noopener noreferrer"
             className="group p-6 bg-white rounded-lg border border-gray-200 hover:border-[#1e3a8a] hover:shadow-md transition-all flex items-start gap-4"
@@ -52,7 +53,7 @@ export default function Contact() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">LinkedIn</div>
-              <div className="text-gray-900">dietrich-tarigan</div>
+              <div className="text-gray-900">{contact.linkedinDisplay}</div>
             </div>
           </a>
 
@@ -62,7 +63,7 @@ export default function Contact() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">Location</div>
-              <div className="text-gray-900">Bandung, Indonesia</div>
+              <div className="text-gray-900">{contact.location}</div>
             </div>
           </div>
         </div>

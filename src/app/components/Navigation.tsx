@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import profileImage from "../../imports/WhatsApp_Image_2026-04-13_at_4.19.05_PM.jpeg";
+import { useContent } from "../content/useContent";
 
 export default function Navigation() {
+  const { site } = useContent();
+
   useEffect(() => {
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? (() => {
       const link = document.createElement('link');
@@ -26,8 +29,8 @@ export default function Navigation() {
             />
           </span>
           <span className="leading-tight">
-            <span className="block text-[15px] text-gray-900 font-semibold">Dietrich Pepalem Tarigan</span>
-            <span className="block text-[11px] uppercase tracking-[0.14em] text-gray-500">Personal Website</span>
+            <span className="block text-[15px] text-gray-900 font-semibold">{site.name}</span>
+            <span className="block text-[11px] uppercase tracking-[0.14em] text-gray-500">{site.tagline}</span>
           </span>
         </a>
 
@@ -40,7 +43,7 @@ export default function Navigation() {
         </div>
 
         <a
-          href="mailto:tarigandietrich@gmail.com"
+          href={`mailto:${site.email}`}
           className="px-5 py-2 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors"
         >
           Email Me
