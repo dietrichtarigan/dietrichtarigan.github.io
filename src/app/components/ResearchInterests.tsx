@@ -1,18 +1,7 @@
+import { useContent } from "../content/useContent";
+
 export default function ResearchInterests() {
-  const interests = [
-    {
-      title: "Van der Waals Magnetics & Skyrmion Physics",
-      description: "Actively pursued in my undergraduate thesis: micromagnetic simulation of skyrmion and bubble-domain nucleation in Fe₃GaTe₂."
-    },
-    {
-      title: "Transport Measurements in Topological Materials",
-      description: "Target of my upcoming research internship at AMEX Lab, POSTECH, on van der Waals and topological magnetic materials."
-    },
-    {
-      title: "Magneto-Optical & Electrical Characterization",
-      description: "Developed through my BRIN internship: polar MOKE analysis and Keithley-based I–V/FET measurement instrumentation."
-    }
-  ];
+  const { researchInterests: interests } = useContent();
 
   return (
     <section className="py-24">

@@ -1,41 +1,10 @@
 import { Cpu, Code2, FlaskConical, Wrench, Award, ExternalLink } from "lucide-react";
+import { useContent } from "../content/useContent";
+
+const ICONS: Record<string, typeof Cpu> = { Cpu, Code2, FlaskConical, Wrench };
 
 export default function Skills() {
-  const skillGroups = [
-    {
-      title: "Simulation",
-      icon: Cpu,
-      items: ["MuMax3 (GPU micromagnetics)", "LLG equation solvers", "GPU cluster job management"]
-    },
-    {
-      title: "Programming",
-      icon: Code2,
-      items: ["Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)", "C++ (ImGui, SFML)", "Embedded C (Arduino, ESP32)"]
-    },
-    {
-      title: "Experimental",
-      icon: FlaskConical,
-      items: ["Polar MOKE microscopy", "I–V & FET characterization", "Helmholtz coil calibration"]
-    },
-    {
-      title: "Tools",
-      icon: Wrench,
-      items: ["Git", "LaTeX", "GPIB / PyVISA", "Linux / HPC"]
-    }
-  ];
-
-  const relevantCertifications = [
-    {
-      title: "Modern Topics in Condensed Matter Physics",
-      issuer: "University of Colorado Boulder · Coursera",
-      link: "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30"
-    },
-    {
-      title: "Introduction to Quantum Information",
-      issuer: "KAIST · Coursera",
-      link: "https://coursera.org/share/d08361620156673e60535ddf44f5ec37"
-    }
-  ];
+  const { skillGroups, coursework: relevantCertifications } = useContent();
 
   return (
     <section id="certifications" className="py-24 scroll-mt-24">
@@ -44,7 +13,7 @@ export default function Skills() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
           {skillGroups.map((group, index) => {
-            const Icon = group.icon;
+            const Icon = ICONS[group.icon] ?? Cpu;
             return (
               <div key={index} className="p-6 bg-white rounded-lg border border-gray-200">
                 <div className="w-10 h-10 rounded-full bg-[#1e3a8a]/10 flex items-center justify-center mb-4">
