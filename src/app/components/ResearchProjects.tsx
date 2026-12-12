@@ -1,158 +1,143 @@
 import { useContent } from "../content/useContent";
-import LazyImage from "./LazyImage";
+import { Formula } from "../lib/text";
+import { useLightbox, type Plate } from "./Lightbox";
 
-const BASE = import.meta.env.BASE_URL;
+const media = (file: string) => `${import.meta.env.BASE_URL}media/research/${file}`;
+
+const PLATES: Record<string, Plate> = {
+  domains: {
+    src: media("skyrmion-bubble-domains.jpg"),
+    alt: "Simulated stripe-to-bubble magnetic domain texture in an Au/Fe3GaTe2 interface, MuMax3",
+    caption: "Stripe-to-bubble domain texture in an Au/Fe₃GaTe₂ film, simulated in MuMax3. White is up, black is down.",
+  },
+  loop: {
+    src: media("fgat-hysteresis-plot.png"),
+    alt: "FGaT M–H hysteresis loop from a MuMax3 simulation, coercive field about 450 mT",
+    caption: "Simulated M–H loop for FGaT with 2 μm lateral size. The extracted coercive field is about 450 mT.",
+  },
+  benchmark: {
+    src: media("benchmark-all-materials.png"),
+    alt: "Grid of twelve simulated hysteresis loops for reference magnetic materials",
+    caption:
+      "Validation benchmark: literature parameters for Co, Fe, Ni, FePt, FGaT, MnSi (B20), FGT, CGT and interfacial-DMI multilayers, run through the same pipeline before the FGaT studies.",
+  },
+  capsule: {
+    src: media("skyrmion-capsule-nucleation.gif"),
+    alt: "Animation of domains nucleating in a capsule-shaped FGaT geometry",
+    caption: "Domain nucleation in a confined capsule geometry, used to probe edge effects on bubble formation.",
+    pixelated: true,
+  },
+  mnsi: {
+    src: media("mnsi-b20-poster.png"),
+    video: media("mnsi-b20-domains.mp4"),
+    alt: "Recording of helical stripe domains in MnSi evolving under field",
+    caption:
+      "MnSi, a B20 chiral magnet: bulk-DMI helical and conical stripes evolving under field. A classic skyrmion-lattice host.",
+  },
+  ptco: {
+    src: media("ptcoalox-idmi-poster.png"),
+    video: media("ptcoalox-idmi-domains.mp4"),
+    alt: "Recording of in-plane magnetisation rotating in a Pt/Co/AlOx multilayer",
+    caption:
+      "Pt/Co/AlOx multilayer: in-plane texture rotating under an applied field, used to validate the interfacial-DMI implementation.",
+  },
+  sweep: {
+    src: media("fgat-sweep-poster.png"),
+    video: media("fgat-hysteresis-loop.mp4"),
+    alt: "Recording of FGaT magnetisation switching during a field sweep",
+    caption:
+      "FGaT magnetisation sweep: the applied field is cycled across saturation, showing abrupt switching at the coercive field.",
+  },
+};
+
+const ORDER = Object.keys(PLATES);
 
 export default function ResearchProjects() {
   const { researchThesis: thesis } = useContent();
+  const { open, viewer } = useLightbox(ORDER.map((id) => PLATES[id]));
+
+  const figure = (id: string, frame: string, fit = "object-cover") => {
+    const plate = PLATES[id];
+    const number = ORDER.indexOf(id) + 1;
+    return (
+      <figure>
+        <button
+          type="button"
+          onClick={() => open(number - 1)}
+          aria-label={`Enlarge figure ${number}`}
+          className={`group relative block w-full cursor-zoom-in overflow-hidden bg-white ${frame}`}
+        >
+          <img
+            src={plate.src}
+            alt={plate.alt}
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full ${fit} ${plate.pixelated ? "[image-rendering:pixelated]" : ""}`}
+          />
+          {plate.video && (
+            <span className="absolute bottom-3 left-3 rounded-full bg-black px-3 py-1.5 text-sm font-medium text-white">
+              Play recording
+            </span>
+          )}
+        </button>
+        <figcaption className="mt-3 max-w-[38rem] text-sm leading-relaxed text-ink-soft">
+          <span className="font-semibold text-ink">Fig. {number}.</span> <Formula>{plate.caption}</Formula>
+        </figcaption>
+      </figure>
+    );
+  };
 
   return (
-    <section id="research" className="py-24 scroll-mt-24">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-10">
-          <div className="text-sm uppercase tracking-[0.14em] text-[#1e3a8a] mb-2">{thesis.badge}</div>
-          <h2 className="text-2xl text-gray-900 dark:text-gray-50">{thesis.title}</h2>
-        </div>
+    <section id="research" className="bg-wash">
+      <div className="wrap section">
+        <h2 className="max-w-[60rem] text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[1.02] tracking-[-0.035em]">
+          <Formula>{thesis.title}</Formula>
+        </h2>
+        <p className="mt-6 leading-relaxed text-ink-soft">
+          {thesis.badge}
+          <br />
+          {thesis.supervisors}
+        </p>
 
-        <div className="bg-white dark:bg-gray-900/60 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden">
-          {/* Hero visual: simulated bubble/skyrmion domain texture */}
-          <div className="grid md:grid-cols-2 gap-0 border-b border-gray-200 dark:border-gray-800">
-            <div className="bg-gray-900 flex items-center justify-center">
-              <img
-                src={`${BASE}media/research/skyrmion-bubble-domains.jpg`}
-                alt="Simulated stripe-to-bubble magnetic domain texture in an Au/Fe3GaTe2 interface, MuMax3"
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-8 flex flex-col justify-center">
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                {thesis.intro}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {thesis.tags.map((tag) => (
-                  <span key={tag} className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full text-sm">{tag}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="p-8">
-            <div className="text-sm text-gray-600 dark:text-gray-400 mb-8">
-              {thesis.supervisors}
-            </div>
-
-            {/* Simulation outputs */}
-            <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-4">Simulation outputs</h3>
-            <div className="grid md:grid-cols-2 gap-6 mb-10">
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <video
-                  src={`${BASE}media/research/fgat-hysteresis-loop.mp4`}
-                  poster={`${BASE}media/research/fgat-hysteresis-plot.png`}
-                  controls
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-56 object-contain bg-black"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  FGaT magnetization sweep: out-of-plane field cycled across saturation, showing
-                  abrupt switching at the coercive field.
-                </div>
-              </div>
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <LazyImage
-                  src={`${BASE}media/research/skyrmion-capsule-nucleation.gif`}
-                  alt="Domain nucleation animation in a capsule-shaped FGaT geometry"
-                  loading="lazy"
-                  className="w-full h-56 object-contain bg-gray-50"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  Domain nucleation in a confined capsule geometry, used to probe edge effects on
-                  bubble formation.
-                </div>
-              </div>
-            </div>
-
-            {/* Quantitative results */}
-            <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-4">Quantitative results</h3>
-            <div className="grid md:grid-cols-2 gap-6 mb-10">
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <LazyImage
-                  src={`${BASE}media/research/fgat-hysteresis-plot.png`}
-                  alt="FGaT M-H hysteresis loop from MuMax3 simulation, coercive field ~450 mT"
-                  loading="lazy"
-                  className="w-full h-56 object-contain bg-white"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  Simulated M–H loop for FGaT (2 μm lateral size), extracting a coercive field of
-                  μ₀H_c ≈ 450 mT.
-                </div>
-              </div>
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <LazyImage
-                  src={`${BASE}media/research/benchmark-all-materials.png`}
-                  alt="Hysteresis benchmark comparison across Co, Fe, Ni, FePt, FGaT, MnSi, FGT, CGT, and iDMI multilayer stacks"
-                  loading="lazy"
-                  className="w-full h-56 object-contain bg-white"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  Validation benchmark: literature parameters for Cobalt, Iron, Nickel, FePt, FGaT,
-                  MnSi (B20), FGT, CGT, and three interfacial-DMI multilayer stacks reproduced with
-                  the same simulation pipeline before running FGaT-specific studies.
-                </div>
-              </div>
-            </div>
-
-            {/* Benchmark validation videos */}
-            <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-4">Benchmark validation: domain dynamics across magnetic systems</h3>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              {thesis.benchmarkIntro}
+        <div className="mt-14 grid gap-x-12 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">{figure("domains", "aspect-square")}</div>
+          <div className="lg:col-span-5">
+            <p className="prose-copy">
+              <Formula>{thesis.intro}</Formula>
             </p>
-            <div className="grid md:grid-cols-2 gap-6 mb-10">
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <video
-                  src={`${BASE}media/research/mnsi-b20-domains.mp4`}
-                  poster={`${BASE}media/research/mnsi-b20-poster.png`}
-                  controls
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-56 object-contain bg-black"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  MnSi (B20 chiral magnet): bulk-DMI helical/conical stripe domains evolving under
-                  field, a classic skyrmion-lattice host material.
-                </div>
-              </div>
-              <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800">
-                <video
-                  src={`${BASE}media/research/ptcoalox-idmi-domains.mp4`}
-                  poster={`${BASE}media/research/ptcoalox-idmi-poster.png`}
-                  controls
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-56 object-contain bg-black"
-                />
-                <div className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-200 dark:border-gray-800">
-                  Pt/Co/AlOx interfacial-DMI multilayer: in-plane magnetization texture rotating
-                  under an applied field, used to validate the interfacial-DMI implementation.
-                </div>
-              </div>
-            </div>
-
-            {/* Status & challenges */}
-            <h3 className="text-lg text-gray-900 dark:text-gray-50 mb-3">Status &amp; active challenges</h3>
-            <ul className="text-gray-700 dark:text-gray-300 leading-relaxed space-y-2 list-disc pl-5">
+            <h3 className="mt-10 text-xl tracking-[-0.01em]">Where it stands</h3>
+            <ul className="mt-4 border-t border-line">
               {thesis.statusChallenges.map((item, i) => (
-                <li key={i}>{item}</li>
+                <li key={i} className="border-b border-line py-4 leading-relaxed">
+                  <Formula>{item}</Formula>
+                </li>
               ))}
             </ul>
+            <p className="mt-6 text-sm leading-relaxed text-ink-soft">{thesis.tags.join(", ")}</p>
+          </div>
+        </div>
+
+        <div className="mt-16 grid gap-x-12 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">{figure("loop", "aspect-[1932/760] p-2", "object-contain")}</div>
+          <div className="lg:col-span-5">{figure("benchmark", "aspect-[5/3] p-2", "object-contain")}</div>
+        </div>
+
+        <div className="mt-20 grid gap-x-12 gap-y-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h3 className="text-2xl leading-tight tracking-[-0.02em]">Checking the solver first</h3>
+            <p className="prose-copy mt-4">
+              <Formula>{thesis.benchmarkIntro}</Formula>
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:col-span-8 lg:grid-cols-4">
+            {figure("capsule", "aspect-[1/2] !bg-[#808080]", "object-contain")}
+            {figure("mnsi", "aspect-[1/2]")}
+            {figure("ptco", "aspect-[1/2]")}
+            {figure("sweep", "aspect-[1/2]")}
           </div>
         </div>
       </div>
+      {viewer}
     </section>
   );
 }

@@ -1,15 +1,35 @@
+import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./app/App.tsx";
-import AdminApp from "./app/admin/AdminApp.tsx";
 import "./styles/index.css";
 
-// Simple hash route: dietrichtarigan.me/#admin opens the control dashboard.
-// Hash routing needs no server-side rewrite rules, so it works reliably on
-// GitHub Pages. A visit to the plain path /admin (no hash) 404s on GitHub
-// Pages and gets bounced back here via public/404.html, so we also accept
-// the plain pathname as a fallback.
-const isAdmin =
-  window.location.hash.replace(/^#\/?/, "") === "admin" ||
-  window.location.pathname.replace(/\/+$/, "") === "/admin";
+// Hash route: dietrichtarigan.dev/#admin opens the control dashboard. It is a
+// separate chunk, so visitors never download the code that talks to GitHub.
+const AdminApp = lazy(() => import("./app/admin/AdminApp.tsx"));
 
-createRoot(document.getElementById("root")!).render(isAdmin ? <AdminApp /> : <App />);
+const wantsAdmin = () => /^#\/?admin$/.test(window.location.hash);
+const isAdmin = wantsAdmin();
+
+// Moving between site and dashboard swaps the whole app, so start clean.
+window.addEventListener("hashchange", () => {
+  if (wantsAdmin() !== isAdmin) window.location.reload();
+});
+
+if (isAdmin) {
+  const robots = document.createElement("meta");
+  robots.name = "robots";
+  robots.content = "noindex";
+  document.head.append(robots);
+  document.title = "Dashboard";
+  document.documentElement.classList.remove("dark"); // The dashboard is light only.
+}
+
+createRoot(document.getElementById("root")!).render(
+  isAdmin ? (
+    <Suspense fallback={null}>
+      <AdminApp />
+    </Suspense>
+  ) : (
+    <App />
+  )
+);

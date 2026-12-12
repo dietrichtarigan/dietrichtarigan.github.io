@@ -2,21 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Dietrich Pepalem Tarigan</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found | Dietrich Pepalem Tarigan</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/404.css" />
+    <script src="/404.js"></script>
   </head>
   <body>
-    <script>
-      // GitHub Pages is a static host with no server-side routing, so any
-      // direct/deep link (e.g. /admin, /admin/) 404s by default — this is
-      // GitHub's generic 404 page. Bounce known app routes back into the
-      // single-page app's hash-based route so they still work; anything
-      // else goes to the homepage.
-      var path = window.location.pathname.replace(/\/+$/, "");
-      if (path === "/admin") {
-        window.location.replace("/#admin");
-      } else {
-        window.location.replace("/");
-      }
-    </script>
+    <main>
+      <h1>This page does not exist.</h1>
+      <p>The address may have changed, or it was typed slightly differently.</p>
+      <p><a href="/">Go to the home page</a></p>
+    </main>
   </body>
 </html>

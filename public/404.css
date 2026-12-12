@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; --paper: #fff; --ink: #0a0a0a; }
+@media (prefers-color-scheme: dark) { :root { --paper: #0a0a0b; --ink: #f4f4f2; } }
+body { margin: 0; min-height: 100vh; display: grid; align-items: center; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { padding: 2rem clamp(1.25rem, 4vw, 3.5rem); }
+h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.035em; }
+a { color: inherit; text-underline-offset: 0.22em; }

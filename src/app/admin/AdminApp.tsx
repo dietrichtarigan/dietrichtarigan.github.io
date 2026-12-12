@@ -3,10 +3,12 @@ import { CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useCon
 import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError, ShaConflictError, REPO_OWNER, REPO_NAME, REPO_BRANCH, CONTENT_PATH } from "./github";
 
 const TOKEN_STORAGE_KEY = "site-admin-token";
+/** Forget the token after this long without any input. Drafts are kept. */
+const IDLE_LOGOUT_MS = 15 * 60 * 1000;
 
 type Status = { kind: "idle" | "loading" | "error" | "success"; message?: string };
 
-function Field({ label, value, onChange, textarea }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean }) {
+function Field({ label, value, onChange, textarea, secret }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean; secret?: boolean }) {
   return (
     <label className="block mb-4">
       <div className="text-sm text-gray-600 mb-1">{label}</div>
@@ -19,6 +21,9 @@ function Field({ label, value, onChange, textarea }: { label: string; value: str
         />
       ) : (
         <input
+          type={secret ? "password" : "text"}
+          autoComplete={secret ? "off" : undefined}
+          spellCheck={secret ? false : undefined}
           className="w-full border border-gray-300 rounded-md p-2 text-sm"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -192,6 +197,14 @@ function ProjectListEditor({
   );
 }
 
+function readDraft(): Partial<SiteContent> {
+  try {
+    return JSON.parse(localStorage.getItem(CONTENT_PREVIEW_STORAGE_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
 /** Recursively counts fields whose values differ between two content trees. */
 function countChanges(a: unknown, b: unknown): number {
   if (a === b) return 0;
@@ -220,10 +233,17 @@ export default function AdminApp() {
       .then((u) => setLogin(u.login))
       .then(() => fetchContentFile(token))
       .then(({ content, sha }) => {
-        setContent(content as SiteContent);
+        // Pick an unpublished draft back up instead of hiding it behind the
+        // published version, where the next edit would overwrite it.
+        const draft = readDraft();
+        setContent({ ...(content as SiteContent), ...draft });
         setPublishedContent(content as SiteContent);
         setSha(sha);
-        setStatus({ kind: "idle" });
+        setStatus(
+          countChanges(content, { ...(content as SiteContent), ...draft }) > 0
+            ? { kind: "success", message: "Draft lokal yang belum dipublikasikan dimuat kembali. Periksa dulu sebelum publish, atau batalkan draft di bagian bawah." }
+            : { kind: "idle" }
+        );
       })
       .catch((e) => {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -236,6 +256,7 @@ export default function AdminApp() {
     if (!tokenInput.trim()) return;
     sessionStorage.setItem(TOKEN_STORAGE_KEY, tokenInput.trim());
     setToken(tokenInput.trim());
+    setTokenInput("");
   };
 
   const handleLogout = () => {
@@ -244,6 +265,25 @@ export default function AdminApp() {
     setLogin(null);
     setContent(null);
   };
+
+  useEffect(() => {
+    if (!token) return;
+    let timer = 0;
+    const restart = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        handleLogout();
+        setStatus({ kind: "error", message: "Anda keluar otomatis karena 15 menit tanpa aktivitas. Draft tetap tersimpan di browser ini." });
+      }, IDLE_LOGOUT_MS);
+    };
+    const events = ["pointerdown", "keydown", "scroll"] as const;
+    events.forEach((e) => window.addEventListener(e, restart, { passive: true }));
+    restart();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, restart));
+    };
+  }, [token]);
 
   const savePreview = (next: SiteContent) => {
     setContent(next);
@@ -306,7 +346,7 @@ export default function AdminApp() {
             Masuk dengan GitHub Personal Access Token (fine-grained, scope <code>Contents: Read & Write</code>
             khusus repo ini) untuk mengedit konten dan mempublikasikannya langsung ke GitHub Pages.
           </p>
-          <Field label="GitHub Token" value={tokenInput} onChange={setTokenInput} />
+          <Field label="GitHub Token" secret value={tokenInput} onChange={setTokenInput} />
           <button
             onClick={handleLogin}
             className="w-full px-4 py-2 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors mb-3"

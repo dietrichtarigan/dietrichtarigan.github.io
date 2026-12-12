@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 
-Sitemap: https://dietrichtarigan.me/sitemap.xml
+Sitemap: https://dietrichtarigan.dev/sitemap.xml

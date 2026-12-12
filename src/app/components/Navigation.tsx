@@ -1,135 +1,131 @@
-import { useEffect, useState } from "react";
-import { Menu, X, Sun, Moon } from "lucide-react";
-import profileImage from "../../imports/WhatsApp_Image_2026-04-13_at_4.19.05_PM.jpeg";
+import { useEffect, useRef, useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useContent } from "../content/useContent";
 import { useTheme } from "../hooks/useTheme";
 
 const LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#research", label: "Research" },
-  { href: "#projects", label: "Projects" },
-  { href: "#certifications", label: "Skills" },
-  { href: "#contact", label: "Contact" },
+  { id: "about", label: "About" },
+  { id: "research", label: "Research" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function Navigation() {
   const { site } = useContent();
-  const { theme, toggle: toggleTheme } = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeHash, setActiveHash] = useState("");
+  const { theme, toggle } = useTheme();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+  // While the large name is on screen the bar stays clear and unlabelled.
+  const [overHero, setOverHero] = useState(true);
 
   useEffect(() => {
-    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? (() => {
-      const link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
-      return link;
-    })();
-
-    favicon.type = 'image/jpeg';
-    favicon.href = profileImage;
+    const name = document.getElementById("name");
+    if (!name) return;
+    const observer = new IntersectionObserver(([entry]) => setOverHero(entry.isIntersecting), {
+      rootMargin: "-72px 0px 0px 0px",
+    });
+    observer.observe(name);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const sections = LINKS.map((l) => document.querySelector(l.href)).filter(Boolean) as Element[];
-    if (sections.length === 0) return;
-
+    const sections = LINKS.map((l) => document.getElementById(l.id)).filter((el) => el !== null);
+    const inView = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) {
-          setActiveHash(`#${visible[0].target.id}`);
-        }
+        entries.forEach((e) => (e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)));
+        setActive(LINKS.find((l) => inView.has(l.id))?.id ?? "");
       },
-      { rootMargin: "-40% 0px -50% 0px" }
+      { rootMargin: "-40% 0px -55% 0px" }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const solid = !overHero || open;
+
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 z-50 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="#" className="flex items-center gap-3" aria-label="Go to top">
-          <span className="block w-11 h-11 rounded-full overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 shadow-sm">
-            <img
-              src={profileImage}
-              alt="Dietrich Pepalem Tarigan"
-              className="w-full h-full object-cover object-center"
-            />
-          </span>
-          <span className="leading-tight">
-            <span className="block text-[15px] text-gray-900 dark:text-gray-100 font-semibold">{site.name}</span>
-            <span className="block text-[11px] uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">{site.tagline}</span>
-          </span>
+    <nav
+      aria-label="Main"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200 ${
+        solid ? "border-line bg-paper" : "border-transparent"
+      }`}
+    >
+      <div className="wrap flex h-14 items-center justify-between">
+        <a
+          href="#top"
+          tabIndex={solid ? undefined : -1}
+          aria-hidden={!solid}
+          className={`font-semibold tracking-[-0.01em] transition-opacity duration-200 ${
+            solid ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          {site.name}
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
-          {LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={`transition-colors ${
-                activeHash === link.href
-                  ? "text-[#1e3a8a] dark:text-blue-400"
-                  : "text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
+        <div data-quiet className="-mr-3 flex items-center">
+          <ul className="mr-3 hidden items-center gap-7 text-[0.9375rem] md:flex">
+            {LINKS.map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`#${link.id}`}
+                  aria-current={active === link.id ? "location" : undefined}
+                  className={`underline-offset-[0.35em] transition-colors hover:text-ink ${
+                    active === link.id ? "text-ink underline" : solid ? "text-ink-soft" : "text-ink"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-        <div className="flex items-center gap-2">
           <button
-            onClick={toggleTheme}
-            aria-label="Toggle dark mode"
-            className="w-10 h-10 rounded-md flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            ref={toggleRef}
+            type="button"
+            onClick={() => toggle(toggleRef.current)}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            className="icon-button"
           >
-            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {theme === "dark" ? <Sun className="h-[1.15rem] w-[1.15rem]" /> : <Moon className="h-[1.15rem] w-[1.15rem]" />}
           </button>
 
-          <a
-            href={`mailto:${site.email}`}
-            className="hidden sm:inline-flex px-5 py-2 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors"
-          >
-            Email Me
-          </a>
-
           <button
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-            className="md:hidden w-10 h-10 rounded-md flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="icon-button md:hidden"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0a0a0a] px-6 py-4 flex flex-col gap-4">
+      {open && (
+        <ul id="mobile-menu" className="wrap border-t border-line bg-paper pb-6 pt-3 md:hidden">
           {LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className={`transition-colors ${
-                activeHash === link.href
-                  ? "text-[#1e3a8a] dark:text-blue-400"
-                  : "text-gray-700 dark:text-gray-300"
-              }`}
-            >
-              {link.label}
-            </a>
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                onClick={() => setOpen(false)}
+                className="block py-2.5 text-2xl font-semibold tracking-[-0.02em]"
+              >
+                {link.label}
+              </a>
+            </li>
           ))}
-          <a
-            href={`mailto:${site.email}`}
-            className="px-5 py-2 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors text-center"
-          >
-            Email Me
-          </a>
-        </div>
+        </ul>
       )}
     </nav>
   );

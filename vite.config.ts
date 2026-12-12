@@ -2,6 +2,15 @@ import { defineConfig } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import vercel from './vercel.json'
+
+// `vite preview` sends the production security headers, so a change that the
+// Content-Security-Policy would block fails locally instead of after a deploy.
+const productionHeaders = Object.fromEntries(
+  vercel.headers[0].headers
+    .filter(({ key }) => key !== 'Strict-Transport-Security')
+    .map(({ key, value }) => [key, value.replace('; upgrade-insecure-requests', '')]),
+)
 
 const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? ''
 const isUserOrOrgSite = repositoryName.endsWith('.github.io')
@@ -33,6 +42,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  preview: { headers: productionHeaders },
+
   resolve: {
     alias: {
       // Alias @ to the src directory

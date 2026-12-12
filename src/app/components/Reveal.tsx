@@ -26,7 +26,9 @@ export default function Reveal({ children, className = "" }: { children: ReactNo
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -60px 0px" }
+      // A long section may never fit 12% of its height into the viewport.
+      // Reveal as soon as its edge enters the visible area instead.
+      { threshold: 0, rootMargin: "0px 0px -60px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();

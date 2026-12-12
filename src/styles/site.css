@@ -1,0 +1,250 @@
+/*
+ * The page is one magnetic film: paper is spin up, ink is spin down. Hue is
+ * reserved for in-plane magnetisation, so it only ever appears in the
+ * simulation and in research figures.
+ */
+:root {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --paper: #ffffff;
+  --ink: #0a0a0a;
+  --ink-soft: #55555b;
+  --line: #dddde0;
+  --wash: #f4f4f5;
+}
+
+.dark {
+  --paper: #0a0a0b;
+  --ink: #f4f4f2;
+  --ink-soft: #a4a4aa;
+  --line: #2b2b2f;
+  --wash: #161618;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  section[id] {
+    scroll-margin-top: 3.5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  sub {
+    position: relative;
+    bottom: -0.22em;
+    font-size: 0.68em;
+    line-height: 0;
+    vertical-align: baseline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+@layer components {
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink) 32%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .button:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .button-quiet {
+    border-color: var(--line);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .button-quiet:hover {
+    border-color: var(--ink);
+  }
+
+  .icon-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--ink);
+    transition: background-color 0.15s;
+  }
+  .icon-button:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  /* The opposite domain: paper and ink trade places. */
+  .reversed {
+    --paper: #0a0a0a;
+    --ink: #ffffff;
+    --ink-soft: #a8a8ae;
+    --line: #37373c;
+    --wash: #18181a;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .dark .reversed {
+    --paper: #f4f4f2;
+    --ink: #0a0a0b;
+    --ink-soft: #55555b;
+    --line: #cbcbcc;
+    --wash: #e8e8e6;
+  }
+
+  /* Field slider. The thumb is a skyrmion: a reversed core in a thin wall. */
+  .field-slider {
+    width: 100%;
+    height: 2rem;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .field-slider::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--ink);
+  }
+  .field-slider::-moz-range-track {
+    height: 1px;
+    background: var(--ink);
+  }
+  .field-slider::-webkit-slider-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.625rem;
+    appearance: none;
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+    transition: transform 0.15s;
+  }
+  .field-slider::-moz-range-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .field-slider:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .lightbox::backdrop {
+    background: var(--paper);
+  }
+}
+
+/*
+ * Theme change is a field reversal: the new polarity grows out of the toggle
+ * as a single expanding domain (see useTheme.ts).
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  .section {
+    padding-block: clamp(5rem, 10vw, 9rem);
+  }
+  .heading {
+    font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .prose-copy {
+    max-width: 38rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+}
