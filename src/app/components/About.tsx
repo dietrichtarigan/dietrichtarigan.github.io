@@ -1,5 +1,6 @@
-import { mediaUrl, useContent } from "../content/useContent";
+import { useContent } from "../content/useContent";
 import { Formula } from "../lib/text";
+import Photo from "./Photo";
 
 export default function About() {
   const { about, hero, site, researchInterests } = useContent();
@@ -40,13 +41,11 @@ export default function About() {
         </div>
 
         {photo && (
-          <img
-            src={mediaUrl(photo.src)}
+          <Photo
+            image={photo}
+            sizes="22rem"
             alt={photo.alt || site.name}
-            loading="lazy"
-            decoding="async"
             className="aspect-[4/5] w-full max-w-[22rem] object-cover lg:sticky lg:top-24"
-            style={{ objectPosition: photo.focus }}
           />
         )}
       </div>

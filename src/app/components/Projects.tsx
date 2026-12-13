@@ -5,6 +5,7 @@ import { useContent } from "../content/useContent";
 import { EXTERNAL, safeUrl } from "../lib/links";
 import { Formula, formatDate } from "../lib/text";
 import Photos from "./Photos";
+import { useShowMore } from "./useShowMore";
 
 const GROUPS: { label: string; includes: (p: ProjectData) => boolean }[] = [
   { label: "Building now", includes: (p) => p.status === "building" },
@@ -41,15 +42,14 @@ function Links({ links }: { links: ProjectData["links"] }) {
 
 /** Dated progress notes, newest first. */
 function Updates({ updates }: { updates: ProjectData["updates"] }) {
-  const [all, setAll] = useState(false);
-  const listId = useId();
+  const { shown, button } = useShowMore(updates, PREVIEW_UPDATES, "updates");
   if (updates.length === 0) return null;
 
   return (
     <div className="mt-8">
       <h5 className="font-semibold">Progress</h5>
-      <ol id={listId} className="mt-3 border-t border-line">
-        {(all ? updates : updates.slice(0, PREVIEW_UPDATES)).map((u) => (
+      <ol className="mt-3 border-t border-line">
+        {shown.map((u) => (
           <li key={u.id} className="grid gap-x-5 border-b border-line py-3 leading-relaxed sm:grid-cols-[6.5rem_minmax(0,1fr)]">
             <time dateTime={u.date} className="text-sm leading-[1.75] tabular-nums text-ink-soft">
               {formatDate(u.date)}
@@ -60,17 +60,7 @@ function Updates({ updates }: { updates: ProjectData["updates"] }) {
           </li>
         ))}
       </ol>
-      {updates.length > PREVIEW_UPDATES && (
-        <button
-          type="button"
-          aria-expanded={all}
-          aria-controls={listId}
-          onClick={() => setAll((v) => !v)}
-          className="link mt-3 py-1 text-[0.9375rem] font-medium"
-        >
-          {all ? "Show recent only" : `Show all ${updates.length} updates`}
-        </button>
-      )}
+      {button && <div className="mt-2">{button}</div>}
     </div>
   );
 }

@@ -11,8 +11,8 @@ sesi AI / edit manual ─┘        (+ public/media)
 ```
 
 - [`src/app/content/schema.ts`](src/app/content/schema.ts) menjelaskan setiap bagian dan kolomnya. Formulir dashboard, pemeriksaan isi, dan tipe TypeScript semuanya diturunkan dari file itu.
-- Kalau `content.json` salah (kolom wajib kosong, link bukan YouTube, foto tidak ada), build berhenti dan menyebutkan entri mana yang salah. Situs yang sedang online tidak berubah.
-- Bagian Organizations dan Music, beserta menunya, baru muncul setelah ada isinya.
+- Kalau `content.json` salah (kolom wajib kosong, link tidak dikenali, foto tidak ada), build berhenti dan menyebutkan entri mana yang salah. Situs yang sedang online tidak berubah.
+- Organizations, Lecture notes, Photography, dan Music, beserta menunya, baru muncul setelah ada isinya. Letaknya bisa dilihat di `/?draft`.
 
 ## Mengubah isi lewat dashboard
 
@@ -25,7 +25,8 @@ sesi AI / edit manual ─┘        (+ public/media)
 Hal yang perlu diketahui:
 
 - **Catatan belum lengkap:** matikan "Tampilkan di situs". Entri boleh setengah jadi dan tidak ikut ke situs, tetapi setelah dipublikasikan tetap bisa dibaca di repo ini karena repo-nya publik.
-- **Foto** dikecilkan dan data lokasinya dihapus sebelum diunggah. Ketuk foto untuk memilih titik yang harus tetap terlihat saat dipotong.
+- **Foto** dikecilkan (sisi terpanjang 2400 px, plus salinan 1280 px untuk HP) dan data lokasinya dihapus sebelum diunggah. Ketuk foto untuk memilih titik yang harus tetap terlihat saat dipotong. Di Photography foto tampil utuh, jadi titik itu tidak ada.
+- **Lecture notes:** tempel link file dari Google Drive, Docs, atau Slides, dan link video dari Drive atau YouTube. Di Drive, pilih **Bagikan → Akses umum → Siapa saja yang memiliki link**. Dashboard memberi tahu kalau file itu belum bisa dibuka pengunjung. Link folder tidak bisa dipakai.
 - **Proyek yang sedang dibangun:** pilih status "Sedang dibangun", lalu isi "Catatan perkembangan". Kalau tautannya ke repo GitHub publik, "Ambil dari commit GitHub" mengubah commit pilihan Anda menjadi catatan.
 - **Diubah di dua tempat:** kalau `main` sudah berubah sejak Anda mulai mengedit, perubahannya digabung. Kalau kolom yang sama berubah di kedua sisi, dashboard menanyakan versi mana yang dipakai.
 
@@ -39,13 +40,13 @@ Edit `src/data/content.json` langsung. Contoh catatan perkembangan, di dalam `up
 
 - Setiap entri daftar punya `id` yang unik. Jangan ubah `id` yang sudah ada, karena penggabungan perubahan bergantung padanya.
 - Tanggal: `YYYY-MM-DD` untuk catatan, `YYYY-MM` atau `YYYY` untuk periode.
-- Foto disimpan di `public/media/` dan ditulis tanpa `public/`, misalnya `media/projects/kerr.png`.
+- Foto disimpan di `public/media/` dan ditulis tanpa `public/`, misalnya `media/projects/kerr.png`. Foto yang ditaruh manual tidak dikecilkan dan data lokasinya tidak dihapus, jadi untuk foto dari kamera lebih aman lewat dashboard. `width`, `height`, dan `small` boleh kosong.
 - Jalankan `npm run build` sebelum push. Kesalahan isi akan disebutkan satu per satu.
 
 ## Menambah kolom atau bagian baru
 
 - Kolom baru: tambahkan di `SCHEMA`, lalu tampilkan di komponen bagiannya.
-- Bagian baru: tambahkan di `SCHEMA`, buat satu komponen, lalu pasang di `App.tsx` dan `Navigation.tsx`.
+- Bagian baru: tambahkan di `SCHEMA`, buat satu komponen, lalu pasang di `App.tsx` dan `Navigation.tsx`. Kalau awalnya kosong, pakai `EmptySection`.
 - Naikkan `CONTENT_VERSION` hanya kalau bentuk data lama tidak bisa dibaca lagi. Dashboard mengunci publikasi sampai `main` memakai versi yang sama.
 
 Gambar dan rekaman simulasi di bagian riset skripsi masih diatur di `src/app/components/ResearchProjects.tsx`.

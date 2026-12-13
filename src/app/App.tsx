@@ -6,6 +6,8 @@ import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Skills from "./components/Certifications";
 import Organizations from "./components/Organizations";
+import LectureNotes from "./components/LectureNotes";
+import Photography from "./components/Photography";
 import Music from "./components/Music";
 import PersonalNote from "./components/PersonalNote";
 import Contact from "./components/Contact";
@@ -35,6 +37,8 @@ export default function App() {
           </div>
         </section>
         <Organizations />
+        <LectureNotes />
+        <Photography />
         <Music />
         <PersonalNote />
         <Contact />

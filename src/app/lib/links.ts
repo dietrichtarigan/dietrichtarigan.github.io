@@ -33,6 +33,42 @@ export function youtubeRef(url: string): { id: string; start: number } | null {
   return { id, start };
 }
 
+/**
+ * Reads the id out of a link to one Google Drive file or Docs, Slides or Sheets
+ * document. Folders return null: they cannot be shown inside a page.
+ */
+export function driveRef(url: string): { id: string; embed: string } | null {
+  const parsed = parse(url);
+  if (!parsed) return null;
+  const path = parsed.pathname.replace(/\/u\/\d+(?=\/)/, ""); // added when several Google accounts are signed in
+  if (parsed.hostname === "docs.google.com") {
+    const match = /^\/(document|presentation|spreadsheets)\/d\/([\w-]{20,})(?:\/|$)/.exec(path);
+    return match && { id: match[2], embed: `https://docs.google.com/${match[1]}/d/${match[2]}/preview` };
+  }
+  if (parsed.hostname !== "drive.google.com") return null;
+  const id = /^\/file\/d\/([\w-]+)(?:\/|$)/.exec(path)?.[1] ?? (/^\/(?:open|uc)$/.test(path) ? parsed.searchParams.get("id") : null);
+  if (!id || !/^[\w-]{20,}$/.test(id)) return null;
+  // Links to files shared before 2021 only work together with this key.
+  const key = parsed.searchParams.get("resourcekey");
+  return { id, embed: `https://drive.google.com/file/d/${id}/preview${key ? `?resourcekey=${encodeURIComponent(key)}` : ""}` };
+}
+
+export type Embed = { id: string; provider: "YouTube" | "Google Drive"; src: string };
+
+/** How a linked video or document is shown inside the page. */
+export function embedRef(url: string, autoplay = false): Embed | null {
+  const video = youtubeRef(url);
+  if (video) {
+    const options = `rel=0&start=${video.start}${autoplay ? "&autoplay=1" : ""}`;
+    return { id: video.id, provider: "YouTube", src: `https://www.youtube-nocookie.com/embed/${video.id}?${options}` };
+  }
+  const file = driveRef(url);
+  return file && { id: file.id, provider: "Google Drive", src: file.embed };
+}
+
+/** Covers of linked videos and documents, copied to the site when it is built. */
+export const coverPath = (id: string, size: "small" | "large") => `media/covers/${size}/${id}.jpg`;
+
 export function spotifyRef(url: string): { type: string; id: string } | null {
   const parsed = parse(url);
   if (parsed?.hostname !== "open.spotify.com") return null;

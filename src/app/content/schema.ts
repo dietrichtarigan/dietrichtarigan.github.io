@@ -1,4 +1,4 @@
-import { safeUrl, spotifyRef, youtubeRef } from "../lib/links";
+import { driveRef, embedRef, safeUrl, spotifyRef } from "../lib/links";
 
 /**
  * The single description of everything editable on the site.
@@ -12,18 +12,23 @@ import { safeUrl, spotifyRef, youtubeRef } from "../lib/links";
 /** Bump when the stored shape changes in a way older site code cannot read. */
 export const CONTENT_VERSION = 2;
 
-/** `src` is relative to /public. `focus` is a CSS object-position. */
-export type ImageRef = { src: string; alt: string; focus?: string };
+/**
+ * `src` is relative to /public. `focus` is a CSS object-position. Photos added
+ * in the dashboard also have their pixel size and a smaller copy for phones.
+ */
+export type ImageRef = { src: string; alt: string; focus?: string; width?: number; height?: number; small?: string };
 
 type Base = { label: string; hint?: string; required?: boolean };
 type TextField = Base & { kind: "text"; long?: boolean };
-type UrlField = Base & { kind: "url"; site?: "youtube" | "spotify" };
+/** "video" is YouTube or a Drive file, "document" is a Drive file or a Docs, Slides or Sheets document. */
+type UrlField = Base & { kind: "url"; site?: "video" | "document" | "spotify" };
 /** "day" is YYYY-MM-DD. "month" is YYYY-MM, or just YYYY when that is all that is known. */
 type DateField = Base & { kind: "day" | "month" };
 type ChoiceField = Base & { kind: "choice"; options: readonly { value: string; label: string }[] };
 /** Arrays of strings, differing only in how the dashboard splits the text. */
 type StringsField = Base & { kind: "paragraphs" | "lines" | "tags" };
-type ImagesField = Base & { kind: "images"; max?: number };
+/** `whole` photos are never cropped on the site, so they need no focus point. */
+type ImagesField = Base & { kind: "images"; max?: number; whole?: boolean };
 type GroupField = Base & { kind: "group"; fields: Shape };
 type ListField = Base & {
   kind: "list";
@@ -34,6 +39,8 @@ type ListField = Base & {
   newest?: string;
   /** Offer to import entries from the commits of a linked GitHub repository. */
   commits?: boolean;
+  /** At least one of these fields has to be filled in. */
+  anyOf?: { fields: readonly string[]; message: string };
 };
 
 export type Field =
@@ -59,6 +66,8 @@ type ValueOf<F> = F extends { kind: "list"; fields: infer S }
           ? string[]
           : string;
 type Infer<S> = { -readonly [K in keyof S]: ValueOf<S[K]> };
+
+const SHARE_HINT = "Di Drive: Bagikan → Siapa saja yang memiliki link, lalu salin linknya.";
 
 const PERIOD = {
   start: { kind: "month", label: "Mulai", hint: "Tahun saja boleh kalau bulannya lupa." },
@@ -188,6 +197,80 @@ export const SCHEMA = {
       link: { kind: "url", label: "Tautan" },
     },
   },
+  lectureNotes: {
+    kind: "group",
+    label: "Lecture notes",
+    hint: "Catatan dan video dari Google Drive, bisa dibaca dan ditonton langsung di situs. Bagian ini baru muncul di situs setelah ada minimal satu catatan.",
+    fields: {
+      intro: { kind: "text", label: "Pengantar", long: true },
+      notes: {
+        kind: "list",
+        label: "Catatan",
+        title: "title",
+        newest: "date",
+        anyOf: { fields: ["document", "video"], message: "Isi link catatan, link video, atau keduanya." },
+        fields: {
+          title: { kind: "text", label: "Judul", required: true },
+          course: {
+            kind: "text",
+            label: "Mata kuliah atau topik",
+            hint: "Catatan dengan nama yang sama persis dikelompokkan jadi satu.",
+          },
+          document: {
+            kind: "url",
+            site: "document",
+            label: "Link catatan",
+            hint: `PDF di Drive, Google Docs, atau Slides. ${SHARE_HINT}`,
+          },
+          video: { kind: "url", site: "video", label: "Link video", hint: `Video di Drive atau YouTube. ${SHARE_HINT}` },
+          by: {
+            kind: "choice",
+            label: "Dibuat oleh",
+            hint: "Ditulis di situs supaya pembaca tahu kalau AI ikut membuatnya.",
+            options: [
+              { value: "together", label: "Saya bersama AI" },
+              { value: "me", label: "Saya sendiri" },
+              { value: "ai", label: "AI" },
+            ],
+          },
+          date: { kind: "month", label: "Waktu", hint: "Yang terbaru tampil paling atas." },
+          summary: { kind: "text", label: "Ringkasan", long: true },
+          images: {
+            kind: "images",
+            label: "Sampul",
+            max: 1,
+            hint: "Boleh kosong. Halaman pertama atau gambar videonya diambil otomatis.",
+          },
+        },
+      },
+    },
+  },
+  photography: {
+    kind: "group",
+    label: "Fotografi",
+    hint: "Satu seri untuk satu tempat, acara, atau tema. Bagian ini baru muncul di situs setelah ada minimal satu seri.",
+    fields: {
+      intro: { kind: "text", label: "Pengantar", long: true },
+      series: {
+        kind: "list",
+        label: "Seri foto",
+        title: "title",
+        fields: {
+          title: { kind: "text", label: "Judul seri", required: true },
+          place: { kind: "text", label: "Tempat" },
+          date: { kind: "month", label: "Waktu" },
+          description: { kind: "text", label: "Cerita", long: true },
+          images: {
+            kind: "images",
+            label: "Foto",
+            required: true,
+            whole: true,
+            hint: "Bisa pilih banyak sekaligus. Foto tampil utuh tanpa dipotong, dengan urutan seperti di sini.",
+          },
+        },
+      },
+    },
+  },
   music: {
     kind: "group",
     label: "Musik",
@@ -196,17 +279,17 @@ export const SCHEMA = {
       intro: { kind: "text", label: "Pengantar", long: true },
       concerts: {
         kind: "list",
-        label: "Konser (YouTube)",
+        label: "Konser",
         title: "title",
         newest: "date",
         fields: {
           title: { kind: "text", label: "Judul", required: true },
           url: {
             kind: "url",
-            site: "youtube",
-            label: "Link YouTube",
+            site: "video",
+            label: "Link video",
             required: true,
-            hint: "Link dari tombol Bagikan. Waktu mulai (?t=…) ikut terbaca.",
+            hint: `Link YouTube dari tombol Bagikan (waktu mulai ?t=… ikut terbaca), atau video di Drive. ${SHARE_HINT}`,
           },
           date: { kind: "month", label: "Waktu" },
           venue: { kind: "text", label: "Tempat" },
@@ -215,7 +298,7 @@ export const SCHEMA = {
             kind: "images",
             label: "Sampul",
             max: 1,
-            hint: "Boleh kosong. Thumbnail YouTube diambil otomatis saat situs dibangun.",
+            hint: "Boleh kosong. Gambar videonya diambil otomatis saat situs dibangun.",
           },
         },
       },
@@ -290,6 +373,8 @@ export type SiteContent = Infer<typeof SCHEMA> & {
 };
 export type Project = SiteContent["projects"][number];
 export type Organization = SiteContent["organizations"][number];
+export type LectureNote = SiteContent["lectureNotes"]["notes"][number];
+export type PhotoSeries = SiteContent["photography"]["series"][number];
 export type Concert = SiteContent["music"]["concerts"][number];
 export type Track = SiteContent["music"]["tracks"][number];
 
@@ -300,6 +385,13 @@ export const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((b
 
 const IMAGE_PATH = /^media\/(?:[\w-]+\/)*[\w-]+\.(?:png|jpe?g|webp|gif|avif)$/;
 const FOCUS = /^\d{1,3}% \d{1,3}%$/;
+const LINK_PROBLEM = {
+  video: "Harus link video YouTube, atau link satu file di Google Drive (bukan folder).",
+  document: "Harus link satu file di Google Drive, Docs, atau Slides (bukan folder).",
+  spotify: "Ini bukan link Spotify (open.spotify.com/…).",
+};
+const READ_LINK = { video: embedRef, document: driveRef, spotify: spotifyRef };
+const isSize = (v: unknown): v is number => Number.isInteger(v) && Number(v) > 0;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function isRealDate(value: string, kind: "day" | "month") {
@@ -338,6 +430,9 @@ export function check(raw: unknown): { content: SiteContent; problems: Problem[]
           const name = item[field.title];
           const label = typeof name === "string" && name.trim() ? name.trim().slice(0, 40) : "tanpa judul";
           const skip = hidden || item.hidden === true;
+          if (field.anyOf && !skip && field.anyOf.fields.every((key) => !item[key])) {
+            problems.push({ path: [...path, id, field.anyOf.fields[0]], where: `${where} › ${label}`, message: field.anyOf.message });
+          }
           return { id, ...walkFields(field.fields, { ...item, id }, [...path, id], `${where} › ${label}`, skip) };
         });
         const { newest } = field;
@@ -348,11 +443,19 @@ export function check(raw: unknown): { content: SiteContent; problems: Problem[]
 
       case "images": {
         if (!Array.isArray(value)) wrongType();
-        return (Array.isArray(value) ? value.filter(isObject) : []).map((image) => {
+        const images = Array.isArray(value) ? value.filter(isObject) : [];
+        if (field.required && images.length === 0 && !hidden) report("Tambahkan minimal satu foto.");
+        return images.map((image): ImageRef => {
           const src = String(image.src ?? "");
           if (!IMAGE_PATH.test(src)) report(`Alamat foto tidak valid: ${src || "kosong"}.`);
-          const focus = typeof image.focus === "string" && FOCUS.test(image.focus) ? { focus: image.focus } : {};
-          return { src, alt: typeof image.alt === "string" ? image.alt : "", ...focus };
+          const { alt, focus, width, height, small } = image;
+          return {
+            src,
+            alt: typeof alt === "string" ? alt : "",
+            ...(typeof focus === "string" && FOCUS.test(focus) && { focus }),
+            ...(isSize(width) && isSize(height) && { width, height }),
+            ...(typeof small === "string" && IMAGE_PATH.test(small) && { small }),
+          };
         });
       }
 
@@ -376,8 +479,7 @@ export function check(raw: unknown): { content: SiteContent; problems: Problem[]
         if (!text.trim()) {
           if (field.required) report("Belum diisi.");
         } else if (field.kind === "url") {
-          if (field.site === "youtube" && !youtubeRef(text)) report("Ini bukan link video YouTube.");
-          else if (field.site === "spotify" && !spotifyRef(text)) report("Ini bukan link Spotify (open.spotify.com/…).");
+          if (field.site && !READ_LINK[field.site](text)) report(LINK_PROBLEM[field.site]);
           else if (!safeUrl(text)) report("Link harus diawali https://.");
         } else if ((field.kind === "day" || field.kind === "month") && !isRealDate(text, field.kind)) {
           report("Tanggalnya tidak valid.");
@@ -413,10 +515,10 @@ export function withoutHidden<T>(value: T): T {
   return value;
 }
 
-/** Every image path used anywhere in the content. */
+/** Every image file used anywhere in the content, smaller copies included. */
 export function imagePaths(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(imagePaths);
   if (!isObject(value)) return [];
-  const own = typeof value.src === "string" ? [value.src] : [];
+  const own = [value.src, value.small].filter((path) => typeof path === "string");
   return [...own, ...Object.values(value).flatMap(imagePaths)];
 }

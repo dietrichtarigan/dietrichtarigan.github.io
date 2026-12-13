@@ -2,15 +2,16 @@ import { useState } from "react";
 import { Play, X } from "lucide-react";
 import type { Concert, Track } from "../content/schema";
 import { mediaUrl, useContent } from "../content/useContent";
-import { spotifyRef, youtubeRef } from "../lib/links";
+import { coverPath, embedRef, spotifyRef } from "../lib/links";
 import { Formula, formatDate } from "../lib/text";
+import EmptySection from "./EmptySection";
 
 type PlayerProps<T> = { item: T; playing: boolean; onPlay: () => void };
 
-/** The video itself is only requested from YouTube after pressing play. */
+/** The video itself is only requested from YouTube or Drive after pressing play. */
 function ConcertVideo({ item, playing, onPlay, featured }: PlayerProps<Concert> & { featured: boolean }) {
   const [coverFailed, setCoverFailed] = useState(false);
-  const video = youtubeRef(item.url);
+  const video = embedRef(item.url, true);
   if (!video) return null;
   const cover = item.images[0];
   const details = [item.venue, formatDate(item.date)].filter(Boolean).join(", ");
@@ -20,7 +21,7 @@ function ConcertVideo({ item, playing, onPlay, featured }: PlayerProps<Concert> 
       <div className="relative aspect-video overflow-hidden bg-black lg:col-span-8">
         {playing ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&start=${video.start}`}
+            src={video.src}
             title={item.title}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
@@ -30,7 +31,7 @@ function ConcertVideo({ item, playing, onPlay, featured }: PlayerProps<Concert> 
           <button type="button" onClick={onPlay} aria-label={`Play ${item.title}`} className="group absolute inset-0 text-white">
             {!coverFailed && (
               <img
-                src={mediaUrl(cover?.src ?? `media/youtube/${video.id}.jpg`)}
+                src={mediaUrl(cover?.small ?? cover?.src ?? coverPath(video.id, "large"))}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -103,7 +104,7 @@ export default function Music() {
   // One player at a time, so starting a piece stops the previous one.
   const [playing, setPlaying] = useState<string | null>(null);
   const [featured, ...others] = music.concerts;
-  if (!featured && music.tracks.length === 0) return null;
+  if (!featured && music.tracks.length === 0) return <EmptySection id="music" title="Music" />;
 
   const concert = (item: Concert) => (
     <ConcertVideo

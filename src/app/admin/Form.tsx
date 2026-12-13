@@ -4,7 +4,7 @@ import { saveImage } from "../content/draft";
 import { equal } from "../content/merge";
 import { newId, type Field, type ImageRef, type Shape } from "../content/schema";
 import { mediaUrl, registerImages } from "../content/useContent";
-import { githubRepo } from "../lib/links";
+import { driveRef, githubRepo } from "../lib/links";
 import { recentCommits, type Commit } from "./github";
 import { preparePhoto } from "./photo";
 
@@ -113,10 +113,81 @@ function MonthInput({ field, value, path, onChange }: Props<string>) {
   );
 }
 
+/** A copy with the entry at `index` moved by `by` places. */
+function moved<T>(list: T[], index: number, by: number): T[] {
+  const next = [...list];
+  next.splice(index + by, 0, ...next.splice(index, 1));
+  return next;
+}
+
+type MoveProps = { index: number; count: number; name: string; onMove: (by: number) => void };
+
+function MoveButtons({ index, count, name, onMove }: MoveProps) {
+  if (count < 2) return null;
+  return (
+    <>
+      <button type="button" className="icon-button" disabled={index === 0} onClick={() => onMove(-1)} aria-label={`Naikkan ${name}`}>
+        <ArrowUp className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        className="icon-button"
+        disabled={index === count - 1}
+        onClick={() => onMove(1)}
+        aria-label={`Turunkan ${name}`}
+      >
+        <ArrowDown className="h-4 w-4" />
+      </button>
+    </>
+  );
+}
+
+/**
+ * The owner of a Drive file always sees it, so forgetting to share it goes
+ * unnoticed until a visitor complains. This asks for its thumbnail without
+ * signing in, which only works for files anyone can open.
+ */
+function DriveAccess({ url }: { url: string }) {
+  const id = driveRef(url)?.id;
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    setOpen(null);
+    if (!id) return;
+    const abort = new AbortController();
+    // With a referrer, Google soon answers "too many requests" instead.
+    const options: RequestInit = { credentials: "omit", referrerPolicy: "no-referrer", signal: abort.signal };
+    const ask = () =>
+      fetch(`https://lh3.googleusercontent.com/d/${id}=w64`, options).then(
+        (res) => (res.status === 429 ? null : res.ok),
+        () => (navigator.onLine ? false : null)
+      );
+    (async () => {
+      let answer = await ask();
+      // One failed request can also be a bad connection, so ask twice before raising an alarm.
+      if (answer === false) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        answer = await ask();
+      }
+      if (!abort.signal.aborted) setOpen(answer);
+    })();
+    return () => abort.abort();
+  }, [id]);
+
+  if (!id || open === null) return null;
+  return (
+    <p role="status" className={`mt-1.5 text-sm font-medium ${open ? "" : "text-[var(--alert)]"}`}>
+      {open
+        ? "File ini bisa dibuka semua orang."
+        : "Sepertinya pengunjung belum bisa membuka file ini. Di Drive: Bagikan → Akses umum → Siapa saja yang memiliki link. Kalau videonya baru diunggah, tunggu sampai Drive selesai memprosesnya."}
+    </p>
+  );
+}
+
 function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
+  const problem = useContext(FormContext).problems.get(path.join("/"));
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const max = field.kind === "images" ? field.max ?? Infinity : Infinity;
+  const [busy, setBusy] = useState("");
+  const { max = Infinity, whole = false } = field.kind === "images" ? field : {};
   // Other fields may be edited while a photo is processed, so the result has
   // to go into the form as it is by then.
   const latest = useRef({ value, onChange });
@@ -124,20 +195,24 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
 
   const add = async (files: File[]) => {
     if (files.length === 0) return;
-    setBusy(true);
     setError("");
     const added: ImageRef[] = [];
-    for (const file of files) {
+    const unreadable: string[] = [];
+    for (const [i, file] of files.entries()) {
+      setBusy(files.length > 1 ? `Memproses foto ${i + 1} dari ${files.length}…` : "Memproses foto…");
       try {
-        const { path: src, dataUrl } = await preparePhoto(file);
-        await saveImage(src, dataUrl);
-        registerImages(new Map([[src, dataUrl]]));
-        added.push({ src, alt: "" });
+        const { image, files: copies } = await preparePhoto(file);
+        for (const [name, dataUrl] of copies) await saveImage(name, dataUrl);
+        registerImages(copies);
+        added.push(image);
       } catch {
-        setError(`${file.name} tidak bisa dibaca. Coba simpan sebagai JPG atau PNG dulu.`);
+        unreadable.push(file.name);
       }
     }
-    setBusy(false);
+    setBusy("");
+    if (unreadable.length > 0) {
+      setError(`Tidak bisa dibaca: ${unreadable.join(", ")}. Coba simpan sebagai JPG atau PNG dulu.`);
+    }
     if (added.length > 0) latest.current.onChange([...latest.current.value, ...added].slice(-max));
   };
 
@@ -155,21 +230,29 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
       <p className="mb-1.5 text-sm font-semibold">{field.label}</p>
       {value.map((image, i) => {
         const [left, top] = (image.focus ?? "50% 50%").split(" ");
+        const thumbnail = <img src={mediaUrl(image.small ?? image.src)} alt="" loading="lazy" className="block w-full" />;
         return (
-          <div key={image.src} className="mb-4 grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
-            <button
-              type="button"
-              onClick={(e) => setFocus(i, e)}
-              aria-label="Pilih titik yang harus tetap terlihat"
-              className="relative block w-full max-w-48 cursor-crosshair self-start"
-            >
-              <img src={mediaUrl(image.src)} alt="" className="block w-full" />
-              <span
-                aria-hidden="true"
-                className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-black shadow-[0_0_0_1px_#000]"
-                style={{ left, top }}
-              />
-            </button>
+          <div
+            key={image.src}
+            className={`mb-4 grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)] ${whole ? "grid-cols-[5.5rem_minmax(0,1fr)]" : ""}`}
+          >
+            {whole ? (
+              <div className="w-full max-w-48">{thumbnail}</div>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => setFocus(i, e)}
+                aria-label="Pilih titik yang harus tetap terlihat"
+                className="relative block w-full max-w-48 cursor-crosshair self-start"
+              >
+                {thumbnail}
+                <span
+                  aria-hidden="true"
+                  className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-black shadow-[0_0_0_1px_#000]"
+                  style={{ left, top }}
+                />
+              </button>
+            )}
             <div>
               <input
                 aria-label={`Keterangan foto ${i + 1}`}
@@ -179,12 +262,14 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
                 onChange={(e) => update(i, { alt: e.target.value })}
               />
               <div className="-ml-3 mt-1 flex flex-wrap items-center">
-                {i > 0 && (
-                  <button
-                    type="button"
-                    className="button-text"
-                    onClick={() => onChange([image, ...value.filter((_, j) => j !== i)])}
-                  >
+                <MoveButtons
+                  index={i}
+                  count={value.length}
+                  name={`foto ${i + 1}`}
+                  onMove={(by) => onChange(moved(value, i, by))}
+                />
+                {i > 1 && (
+                  <button type="button" className="button-text" onClick={() => onChange(moved(value, i, -i))}>
                     Jadikan pertama
                   </button>
                 )}
@@ -197,13 +282,13 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
         );
       })}
       <label className="button button-quiet relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-3">
-        {busy ? "Memproses foto…" : value.length >= max ? "Ganti foto" : "Tambah foto"}
+        {busy || (value.length >= max ? "Ganti foto" : "Tambah foto")}
         <input
           type="file"
           accept="image/*"
           multiple={max > 1}
           className="absolute inset-0 w-full cursor-pointer opacity-0"
-          disabled={busy}
+          disabled={Boolean(busy)}
           onChange={(e) => {
             add([...(e.target.files ?? [])]);
             e.target.value = "";
@@ -211,9 +296,9 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
         />
       </label>
       <p className="mt-1.5 text-sm text-ink-soft">
-        {field.hint} {value.length > 0 && "Ketuk foto untuk memilih titik yang harus tetap terlihat saat dipotong."}
+        {field.hint} {!whole && value.length > 0 && "Ketuk foto untuk memilih titik yang harus tetap terlihat saat dipotong."}
       </p>
-      {error && <p className="mt-1.5 text-sm font-medium text-[var(--alert)]">{error}</p>}
+      {(error || problem) && <p className="mt-1.5 text-sm font-medium text-[var(--alert)]">{error || problem}</p>}
     </div>
   );
 }
@@ -321,11 +406,6 @@ function ListInput({ field, value, path, onChange, siblings }: Props<Item[]> & {
     setOpen(item.id, true);
   };
   const replace = (id: string, next: Item) => onChange(value.map((item) => (item.id === id ? next : item)));
-  const move = (index: number, by: number) => {
-    const next = [...value];
-    next.splice(index + by, 0, ...next.splice(index, 1));
-    onChange(next);
-  };
 
   return (
     <div id={fieldId(path)}>
@@ -374,27 +454,8 @@ function ListInput({ field, value, path, onChange, siblings }: Props<Item[]> & {
                     </span>
                   )}
                 </button>
-                {!field.newest && value.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                      aria-label={`Naikkan ${name}`}
-                    >
-                      <ArrowUp className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      disabled={i === value.length - 1}
-                      onClick={() => move(i, 1)}
-                      aria-label={`Turunkan ${name}`}
-                    >
-                      <ArrowDown className="h-4 w-4" />
-                    </button>
-                  </>
+                {!field.newest && (
+                  <MoveButtons index={i} count={value.length} name={name} onMove={(by) => onChange(moved(value, i, by))} />
                 )}
               </div>
               {open && (
@@ -500,6 +561,7 @@ function FieldInput({ siblings, ...props }: Props<unknown> & { siblings: Dict })
               onChange={(e) => onChange(field.kind === "url" ? e.target.value.trim() : e.target.value)}
             />
           )}
+          {field.kind === "url" && <DriveAccess url={value as string} />}
         </Labelled>
       );
   }

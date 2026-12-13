@@ -4,8 +4,8 @@ import { EXTERNAL } from "../lib/links";
 import { formatDate } from "../lib/text";
 
 export default function Contact() {
-  const { contact, site, music, updated } = useContent();
-  const hasPlayers = music.concerts.length + music.tracks.length > 0;
+  const { contact, site, music, lectureNotes, updated } = useContent();
+  const hasEmbeds = music.concerts.length + music.tracks.length + lectureNotes.notes.length > 0;
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
 
@@ -52,8 +52,8 @@ export default function Contact() {
             © {new Date().getFullYear()} {site.name}, {contact.location}. Updated {formatDate(updated)}.
           </p>
           <p>
-            {hasPlayers
-              ? "No cookies or trackers. YouTube and Spotify load only when you press play."
+            {hasEmbeds
+              ? "No cookies or trackers. YouTube, Spotify and Google Drive load only when you open something from them."
               : "No cookies, no trackers."}{" "}
             <a href="https://github.com/dietrichtarigan/dietrichtarigan.github.io" {...EXTERNAL} className="link">
               Source code

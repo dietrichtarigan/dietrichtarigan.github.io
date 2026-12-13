@@ -2,11 +2,12 @@ import { ArrowUpRight } from "lucide-react";
 import { useContent } from "../content/useContent";
 import { EXTERNAL, safeUrl } from "../lib/links";
 import { Formula, formatPeriod } from "../lib/text";
+import EmptySection from "./EmptySection";
 import Photos from "./Photos";
 
 export default function Organizations() {
   const { organizations } = useContent();
-  if (organizations.length === 0) return null;
+  if (organizations.length === 0) return <EmptySection id="organizations" title="Organizations" />;
 
   return (
     <section id="organizations" className="bg-wash">

@@ -1,6 +1,7 @@
 import { mediaUrl } from "../content/useContent";
 import type { ImageRef } from "../content/schema";
 import { useLightbox } from "./Lightbox";
+import Photo from "./Photo";
 
 /** A cover photo with smaller ones beneath it, all opening in the viewer. */
 export default function Photos({ images, title }: { images: ImageRef[]; title: string }) {
@@ -16,13 +17,10 @@ export default function Photos({ images, title }: { images: ImageRef[]; title: s
       aria-label={`Enlarge image ${index + 1} of ${images.length}: ${title}`}
       className="block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-wash"
     >
-      <img
-        src={mediaUrl(image.src)}
-        alt=""
-        loading="lazy"
-        decoding="async"
+      <Photo
+        image={image}
+        sizes={index === 0 ? "(min-width: 64rem) 55vw, 100vw" : "(min-width: 64rem) 18vw, 33vw"}
         className="h-full w-full object-cover"
-        style={{ objectPosition: image.focus }}
       />
     </button>
   );

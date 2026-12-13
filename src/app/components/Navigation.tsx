@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useContent } from "../content/useContent";
+import type { SiteContent } from "../content/schema";
+import { isDraftView, useContent } from "../content/useContent";
 import { useTheme } from "../hooks/useTheme";
 
-const LINKS = [
+type Link = { id: string; label: string; empty?: (content: SiteContent) => boolean };
+
+const LINKS: Link[] = [
   { id: "about", label: "About" },
   { id: "research", label: "Research" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
-  { id: "organizations", label: "Organizations" },
-  { id: "music", label: "Music" },
+  { id: "organizations", label: "Organizations", empty: (c) => c.organizations.length === 0 },
+  { id: "lecture-notes", label: "Notes", empty: (c) => c.lectureNotes.notes.length === 0 },
+  { id: "photography", label: "Photography", empty: (c) => c.photography.series.length === 0 },
+  { id: "music", label: "Music", empty: (c) => c.music.concerts.length + c.music.tracks.length === 0 },
   { id: "contact", label: "Contact" },
 ];
 
 export default function Navigation() {
-  const { site, organizations, music } = useContent();
-  const empty = [
-    organizations.length === 0 && "organizations",
-    music.concerts.length + music.tracks.length === 0 && "music",
-  ];
-  const links = LINKS.filter((l) => !empty.includes(l.id));
+  const content = useContent();
+  const links = LINKS.filter((l) => isDraftView || !l.empty?.(content));
+  // With every section filled the row of links needs a wider screen.
+  const many = links.length > 7;
   const ids = links.map((l) => l.id).join(" ");
   const { theme, toggle } = useTheme();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -78,11 +81,11 @@ export default function Navigation() {
             solid ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
-          {site.name}
+          {content.site.name}
         </a>
 
         <div data-quiet className="-mr-3 flex items-center">
-          <ul className="mr-3 hidden items-center gap-7 text-[0.9375rem] lg:flex">
+          <ul className={`mr-3 hidden items-center gap-7 text-[0.9375rem] ${many ? "xl:flex" : "lg:flex"}`}>
             {links.map((link) => (
               <li key={link.id}>
                 <a
@@ -114,7 +117,7 @@ export default function Navigation() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="icon-button lg:hidden"
+            className={`icon-button ${many ? "xl:hidden" : "lg:hidden"}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -122,7 +125,10 @@ export default function Navigation() {
       </div>
 
       {open && (
-        <ul id="mobile-menu" className="wrap max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-paper pb-6 pt-3 lg:hidden">
+        <ul
+          id="mobile-menu"
+          className={`wrap max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-paper pb-6 pt-3 ${many ? "xl:hidden" : "lg:hidden"}`}
+        >
           {links.map((link) => (
             <li key={link.id}>
               <a
