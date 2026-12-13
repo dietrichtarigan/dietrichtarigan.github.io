@@ -76,9 +76,11 @@ function StringsInput({ field, value, path, onChange }: Props<string[]>) {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
-/** Year first, month optional: old dates are often only half remembered. */
+/** Year first, the rest optional: old dates are often only half remembered. */
 function MonthInput({ field, value, path, onChange }: Props<string>) {
-  const [year = "", month = ""] = value.split("-");
+  const [year = "", month = "", day = ""] = value.split("-");
+  const withDay = field.kind === "month" && field.withDay;
+  const change = (y: string, m: string, d: string) => onChange(!y || !m ? y : !d ? `${y}-${m}` : `${y}-${m}-${d}`);
   return (
     <Labelled field={field} path={path}>
       <div className="flex gap-2">
@@ -89,17 +91,14 @@ function MonthInput({ field, value, path, onChange }: Props<string>) {
           placeholder="Tahun"
           className={`${INPUT} max-w-28`}
           value={year}
-          onChange={(e) => {
-            const next = e.target.value.replace(/\D/g, "");
-            onChange(next && month ? `${next}-${month}` : next);
-          }}
+          onChange={(e) => change(e.target.value.replace(/\D/g, ""), month, day)}
         />
         <select
           aria-label={`${field.label}, bulan`}
           className={`${INPUT} max-w-36`}
           disabled={!year}
           value={month}
-          onChange={(e) => onChange(e.target.value ? `${year}-${e.target.value}` : year)}
+          onChange={(e) => change(year, e.target.value, day)}
         >
           <option value="">Bulan</option>
           {MONTHS.map((name, i) => (
@@ -108,6 +107,22 @@ function MonthInput({ field, value, path, onChange }: Props<string>) {
             </option>
           ))}
         </select>
+        {withDay && (
+          <select
+            aria-label={`${field.label}, tanggal`}
+            className={`${INPUT} max-w-28`}
+            disabled={!month}
+            value={day}
+            onChange={(e) => change(year, month, e.target.value)}
+          >
+            <option value="">Tanggal</option>
+            {Array.from({ length: 31 }, (_, i) => (
+              <option key={i} value={String(i + 1).padStart(2, "0")}>
+                {i + 1}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
     </Labelled>
   );
@@ -261,6 +276,7 @@ function PhotosInput({ field, value, path, onChange }: Props<ImageRef[]>) {
                 value={image.alt}
                 onChange={(e) => update(i, { alt: e.target.value })}
               />
+              {image.video && <p className="mt-1.5 text-sm text-ink-soft">Gambar ini membuka rekaman {image.video.split("/").pop()}.</p>}
               <div className="-ml-3 mt-1 flex flex-wrap items-center">
                 <MoveButtons
                   index={i}

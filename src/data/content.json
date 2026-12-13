@@ -1,45 +1,63 @@
 {
   "version": 2,
-  "updated": "2026-06-16",
+  "updated": "2026-12-13",
   "site": {
     "name": "Dietrich Pepalem Tarigan"
   },
   "hero": {
     "headline": "Physics undergraduate working on skyrmion physics in van der Waals magnets.",
-    "body": "I'm Dietrich Pepalem Tarigan, a final-year Physics undergraduate at Institut Teknologi Bandung working on micromagnetic simulation of skyrmion nucleation in Fe₃GaTe₂, a van der Waals ferromagnet, for my undergraduate thesis under Prof. Agung Nugroho (ITB) and Dr. Joko Suwardy (BRIN). My work combines GPU-accelerated LLG simulation (MuMax3) with magneto-optical characterization (polar MOKE). I will be conducting research at AMEX Lab (Advanced Materials and Extreme Conditions), POSTECH, on transport measurements in topological and van der Waals magnetic materials.",
+    "body": "I'm a final-year physics undergraduate at Institut Teknologi Bandung. My thesis compares micromagnetic simulations of Fe₃GaTe₂, a van der Waals magnet, with the domains I image in real crystals at BRIN, Indonesia's national research agency. I also build the software and some of the hardware for those measurements. In summer 2026 I worked in Prof. Jun Sung Kim's AMEX Laboratory at POSTECH, and lately I have been simulating magnetic disks for neuromorphic computing.",
     "cvUrl": "https://drive.google.com/file/d/1Q41BNiGLUxicsiqvFuU14vr-ATra1WuH/view?usp=sharing"
   },
   "about": {
-    "heading": "A path that became clearer over time",
+    "heading": "How I got here",
     "paragraphs": [
-      "My path into physics did not begin in a perfectly straight line. I spent a lot of time around control systems, electronics, programming, and technical student projects before I understood more clearly what kind of work I wanted to grow into.",
-      "During my research internship at BRIN, I worked with magnetic and electronic measurement workflows — magneto-optical Kerr microscopy, Keithley-based I–V characterization, and Helmholtz coil field control — and that experience changed something for me.",
-      "It was the first time I felt that building systems and doing physics could meet in the same place. Since then, I have been trying to move more seriously toward quantum devices, low-dimensional systems, and experimental research."
+      "I was never trained to be a scientist. I went to a vocational high school in Jakarta and studied engineering: building design, technical drawing, AutoCAD, 3D modelling and cost estimates. In 2022 I spent three months as an intern at a quantity surveying company.",
+      "I started physics at ITB in 2023, and at first I stayed close to what I knew: control systems, electronics and programming. That changed during an internship at BRIN in 2025. I wrote software for Kerr microscopy and electrical measurements and designed a coil to fit the microscope. It was the first time I felt that building systems and doing physics could meet in the same place.",
+      "In 2026 I went to POSTECH for eight weeks, then came back to BRIN for my thesis. I now prepare samples, run the microscope and simulate the same material. What interests me most at the moment is neuromorphic computing, and whether small magnetic disks can do part of a computation."
     ],
     "photo": [
       {
         "src": "media/profile.jpg",
         "alt": "Dietrich Pepalem Tarigan in front of a river and bridge on an overcast day",
         "focus": "50% 62%"
+      },
+      {
+        "src": "media/research/brin-portrait.jpg",
+        "alt": "In the cleanroom at BRIN, September 2026",
+        "focus": "50% 58%",
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "src": "media/profile-volcano.jpg",
+        "alt": "At sunset with a volcano in the background",
+        "width": 460,
+        "height": 460
       }
     ]
   },
   "researchInterests": [
     {
       "id": "van-der-waals-magnetics",
-      "title": "Van der Waals Magnetics & Skyrmion Physics",
-      "description": "Actively pursued in my undergraduate thesis: micromagnetic simulation of skyrmion and bubble-domain nucleation in Fe₃GaTe₂."
+      "title": "Van der Waals magnets and skyrmions",
+      "description": "How domains, bubbles and skyrmions form in Fe₃GaTe₂, and how far a model with published parameters can explain them."
+    },
+    {
+      "id": "neuromorphic-computing",
+      "title": "Neuromorphic and reservoir computing",
+      "description": "Using the response of small magnetic disks as part of a computation. I want to know what is still useful at room temperature."
     },
     {
       "id": "magneto-optical-electrical-characterization",
-      "title": "Magneto-Optical & Electrical Characterization",
-      "description": "Developed through my BRIN internship: polar MOKE analysis and Keithley-based I–V/FET measurement instrumentation."
+      "title": "Measurement and instrumentation",
+      "description": "Polar Kerr microscopy and electrical measurements, with the cameras, source meters, gaussmeters, heaters and stages around them."
     }
   ],
   "researchThesis": {
-    "badge": "Undergraduate Thesis · Active Research",
-    "title": "Micromagnetic Simulation of Skyrmion Nucleation in Fe₃GaTe₂",
-    "intro": "Fe₃GaTe₂ (FGaT) is a van der Waals ferromagnet with strong perpendicular magnetic anisotropy and a Curie temperature near room temperature, making it a strong candidate host for room-temperature skyrmions. My thesis uses GPU-accelerated micromagnetic simulation (MuMax3, solving the Landau–Lifshitz–Gilbert equation) to study skyrmion and bubble-domain nucleation in FGaT thin films under field-cooling protocols, with interfacial Dzyaloshinskii–Moriya interaction (DMI) included via an adjacent heavy-metal/Au layer.",
+    "badge": "Undergraduate thesis, 2026",
+    "title": "Formation and evolution of skyrmion textures in Fe₃GaTe₂: a numerical study",
+    "intro": "Fe₃GaTe₂ is a van der Waals magnet that stays magnetic above room temperature, so it is a candidate for room-temperature skyrmions. Its magnetic textures are usually interpreted with micromagnetic simulations, although some of its material parameters have not been measured and the result also depends on numerical choices. My thesis asks whether a MuMax3 model with published parameters can explain the domains in real crystals.",
     "tags": [
       "MuMax3",
       "GPU Cluster",
@@ -48,22 +66,495 @@
       "Interfacial DMI",
       "Van der Waals Magnets"
     ],
-    "supervisors": "Supervised by Prof. Agung Nugroho (ITB) & Dr. Joko Suwardy (BRIN)",
-    "benchmarkIntro": "Before running FGaT-specific studies, the same MuMax3 pipeline was validated against literature behavior for materials spanning soft ferromagnets to skyrmion-hosting and interfacial-DMI multilayer systems.",
+    "supervisors": "Supervised by Prof. Agustinus Agung Nugroho (ITB) and Dr. Joko Suwardy (BRIN)",
+    "benchmarkIntro": "Before running Fe₃GaTe₂ I ran the same MuMax3 pipeline on materials with known behaviour, from soft ferromagnets to skyrmion hosts and multilayers with interfacial DMI, and compared the results with the literature.",
     "statusChallenges": [
-      "Benchmark validation against literature hysteresis behavior completed across 9+ reference magnetic systems.",
-      "Baseline FGaT hysteresis and bubble-domain nucleation established under field-cooling.",
-      "Currently investigating skyrmion metastability near κ ≈ 0.48 (the ratio of DMI energy to the geometric-mean exchange/anisotropy energy), where bubble and skyrmion phases compete.",
-      "Next: thickness-dependent domain structure sweep and strain-coupling effects at the Au/FGaT interface."
+      "Reasonable numerical choices change the number of skyrmions no more than starting from a different random state does.",
+      "With published parameters, the model gives labyrinth domains a few hundred nanometres wide and a field-cooled skyrmion lattice that disappears near 200 mT.",
+      "The three crystals measured at BRIN look different: domains with a period of several micrometres, and field-cooled bubbles that are micrometres across.",
+      "With measured bulk parameters, the simulated period follows the analytical Kooy–Enz model. Thickness and DMI strength cannot be told apart yet, so measuring the thickness comes next."
     ]
+  },
+  "researchStudies": [
+    {
+      "id": "brin-kerr-microscopy",
+      "title": "Kerr microscopy of Fe₃GaTe₂ crystals",
+      "place": "Quantum Devices group, Research Center for Quantum Physics, BRIN, Serpong",
+      "start": "2026-08",
+      "end": "",
+      "description": "This is the experimental side of the thesis. I prepare substrates in the cleanroom, calibrate the magnet, cool the crystals in a field and image them with polar MOKE. So far that is 262 images of three samples, taken in six sessions.\n\nAt zero field, sample B shows a labyrinth. It disappears near 320 mT and comes back at about 170 to 180 mT when the field is lowered. In sample C, cooling in 50 mT turns the stripes into round bubbles. After the sample has been saturated once, the stripes return and the bubbles do not. I call them bubbles because these images cannot show whether they are skyrmions.",
+      "images": [
+        {
+          "src": "media/research/brin-domains.jpg",
+          "alt": "Kerr images of two Fe₃GaTe₂ crystals: a labyrinth, branched stripes, and round bubbles after cooling in a field of 50 mT.",
+          "width": 1600,
+          "height": 580
+        },
+        {
+          "src": "media/research/brin-microscope.jpg",
+          "alt": "The microscope at BRIN. The sample sits under the 50× objective, with a permanent magnet on a micrometer stage below it.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/research/brin-hotplate.jpg",
+          "alt": "Measuring the field at the sample position before a field-cooling run on a hotplate.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/research/brin-cleanroom.jpg",
+          "alt": "Preparing substrates with a spin coater in the cleanroom.",
+          "focus": "50% 45%",
+          "width": 720,
+          "height": 1280
+        },
+        {
+          "src": "media/research/brin-field-cooled.jpg",
+          "alt": "Sample C after field cooling: bubbles at 0 and 210 mT, saturation at 349 mT, then stripes when the field is lowered again.",
+          "width": 1600,
+          "height": 434
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "postech-strain-pinning",
+      "title": "Holding a skyrmion in place with strain",
+      "place": "AMEX Laboratory, POSTECH, Pohang, with Prof. Jun Sung Kim",
+      "start": "2026-06",
+      "end": "2026-08",
+      "description": "I spent eight weeks at POSTECH through the POSTECH–APCTP–UI–ITB Global Internship Program. The question was whether a patterned substrate can pin a skyrmion. A thin flake of Fe₃GaTe₂ laid over a grating is strained, and the strain changes its magnetic anisotropy from point to point.\n\nI derived an upper limit for the strain, designed SiO₂ gratings with three depths and five pitches, and simulated the effect in MuMax3. A strong gradient captures the skyrmion within about 13 ns, and a weak one lets it escape. I also aligned and ran a polar MOKE setup. It showed no magnetic contrast for about a month. Subtracting a reference frame live finally brought out labyrinth-like domains in flakes of roughly 20 to 30 layers.\n\nSome of it is still open. The gratings were designed but not made, I did not see skyrmions, and a field sweep is needed to confirm that the contrast is magnetic.",
+      "images": [
+        {
+          "src": "media/research/postech-moke.jpg",
+          "alt": "The polar MOKE setup I aligned at POSTECH: LED, polariser, beamsplitter and camera, with the objective above the electromagnet.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/research/postech-domains.jpg",
+          "alt": "A flake of Fe₃GaTe₂ in the live difference image, with labyrinth-like contrast across the whole flake.",
+          "width": 1172,
+          "height": 703
+        },
+        {
+          "src": "media/research/postech-difference.jpg",
+          "alt": "A flake in the raw camera frame, the same view with the reference frame subtracted, and a close-up of the pattern.",
+          "width": 1600,
+          "height": 580
+        },
+        {
+          "src": "media/research/postech-pinning.jpg",
+          "alt": "MuMax3 simulation: with a strong strain gradient the skyrmion is captured, with a weak one it escapes.",
+          "width": 960,
+          "height": 617
+        },
+        {
+          "src": "media/research/postech-tube-lens.jpg",
+          "alt": "The imaging path under blue light.",
+          "width": 720,
+          "height": 1280
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "mumax3-films",
+      "title": "The same material in MuMax3",
+      "place": "BRIN's GPU cluster and my own computer",
+      "start": "2026",
+      "end": "2026",
+      "description": "Two results from the thesis simulations. In a 100 nm film, four seeds grow slowly as bubbles when the field is lowered from saturation. Between 110 and 100 mT they suddenly stretch out and fill the film with a labyrinth.\n\nCooling in a field gives something else. At 10 mT the film still forms a labyrinth. In stronger cooling fields it breaks up into separate bubbles.",
+      "images": [
+        {
+          "src": "media/research/mumax-loop.webp",
+          "alt": "A field sweep from +200 to −400 mT. White is magnetised up, black is down.",
+          "width": 1149,
+          "height": 580
+        },
+        {
+          "src": "media/research/mumax-field-cooling.webp",
+          "alt": "A film after cooling in fields from 10 to 100 mT.",
+          "width": 1564,
+          "height": 698
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "disk-reservoir",
+      "title": "Magnetic disks for reservoir computing",
+      "place": "Simulation, unpublished",
+      "start": "2026-11",
+      "end": "",
+      "description": "In reservoir computing a physical system does the hard part and only a simple readout is trained. I am testing whether 200 nm magnetic disks, each holding a skyrmion, can be that system.\n\nThe first lesson was about temperature. In simulation a single pinned disk has an information capacity of 16.8 at 0 K, about 1 at 2 K and 0.2 at room temperature, so a calculation at 0 K says little about a real device. Feeding the output back with a delay keeps part of the memory: nine coupled disks reach about 11 at 100 K and a little over 4 at 300 K. On a standard test (NARMA2) they beat a plain delay line at 100 K, but not at room temperature.\n\nAn earlier attempt of mine, with skyrmion bags, did no better than linear regression.",
+      "images": [
+        {
+          "src": "media/research/reservoir-disks.webp",
+          "alt": "A skyrmion in a 200 nm disk after 600 ns at 0, 100 and 300 K, without pinning (top) and with it (bottom).",
+          "width": 1400,
+          "height": 980
+        },
+        {
+          "src": "media/research/reservoir-capacity.webp",
+          "alt": "Information processing capacity against temperature. The single disk without feedback loses almost everything by 2 K.",
+          "width": 693,
+          "height": 810
+        },
+        {
+          "src": "media/research/mumax-disks.webp",
+          "alt": "What fits in a disk at zero field, by size and DMI strength. A 150 nm disk holds one skyrmion, a 300 nm disk can hold a skyrmion bag.",
+          "width": 913,
+          "height": 890
+        }
+      ],
+      "links": []
+    }
+  ],
+  "instruments": {
+    "intro": "Software and hardware I built for measurements at BRIN in 2025 and 2026 and at POSTECH in 2026. The photos show the real setups. The recordings show how the programs are used, and they run on simulated instruments."
   },
   "projects": [
     {
-      "id": "kerr-contrast-roi-analyzer",
-      "title": "Kerr Contrast ROI Analyzer for MOKE Video Experiments",
+      "id": "flare-plus",
+      "title": "FLARE+, NASA Space Apps 2026",
+      "status": "done",
+      "category": "independent",
+      "description": "FLARE+ was built by our team of five, Eötvös, for the “Flame in Freefall” challenge at NASA Space Apps Bandung on 14 and 15 November 2026. It was one of four projects nominated for the global judging, out of 35 submitted, and it received The Most Feasible award.\n\nThe air in a Moon base may be 30 % oxygen, and in the NASA data we used, no solid material has ever been burned in space at that level. FLARE+ collects 1,990 tests from 24 NASA investigations and 352 publications, and shows what was tested and what was not. We recovered the outcome of 943 flame tests from the data, agreeing with NASA's own labels 93.8 % of the time, and trained models that predict ignition and extinction. There is also an assistant, built on Claude, that answers questions from the data. We used AI while writing the code as well.",
+      "images": [
+        {
+          "src": "media/projects/flare.jpg",
+          "alt": "FLARE+ in 30 seconds. It starts muted, and the sound can be turned on in the player.",
+          "width": 1280,
+          "height": 800,
+          "video": "media/projects/flare-demo.mp4"
+        },
+        {
+          "src": "media/projects/space-apps-bandung.jpg",
+          "alt": "Certificate of Recognition, NASA Space Apps Challenge Bandung 2026.",
+          "width": 1280,
+          "height": 905
+        },
+        {
+          "src": "media/projects/space-apps-global.jpg",
+          "alt": "Galactic Problem Solver certificate, 2026 NASA Space Apps Challenge.",
+          "width": 1280,
+          "height": 989
+        }
+      ],
+      "links": [
+        {
+          "id": "open",
+          "label": "Open FLARE+ (30 s to start)",
+          "url": "https://flame-in-freefall-wfbl.onrender.com/flare/"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "NASA open data",
+        "Machine learning",
+        "Combustion in microgravity"
+      ]
+    },
+    {
+      "id": "moke-live",
+      "title": "Live MOKE imaging",
       "status": "done",
       "category": "instrumentation",
-      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built this GUI to analyze the Region of Interest (ROI) in the Magnetic-Optic Kerr Microscopy video to study the Kerr contrast during magnetic field sweeps. This application provides real-time video preview, interactive ROI selection, automatic frame processing, and data visualization for magneto-optical research applications. I built this with Python, OpenCV, numpy, pandas, matplotlib, and the tkinter module for the GUI.",
+      "description": "The program I use to take Kerr images at BRIN, for a ZWO ASI camera. It subtracts a reference image so that faint domains show up while the field changes, corrects for drift at sub-pixel level, warns when the image goes out of focus, and shows the field read from the gaussmeter next to the picture.",
+      "images": [
+        {
+          "src": "media/research/brin-bench.jpg",
+          "alt": "The MOKE bench at BRIN in November 2026, with a labyrinth of domains on the laptop screen.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/instruments/tour-moke-live.jpg",
+          "alt": "Recording with a simulated camera: taking a reference, watching the difference image and drawing a line profile.",
+          "width": 1280,
+          "height": 740,
+          "video": "media/instruments/tour-moke-live.mp4"
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Python",
+        "ZWO ASI camera",
+        "Image registration"
+      ]
+    },
+    {
+      "id": "temperature-control",
+      "title": "Sample heater and thermocouple logger",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "A Keithley 2182A nanovoltmeter reads the thermocouple and a Keithley 2450 drives the heater. The program holds the temperature with a PID loop and has limits and an emergency stop. A second, smaller program only logs the thermocouple and marks each step of a field-cooling run. For the final thesis samples I cooled on a hotplate instead.",
+      "images": [
+        {
+          "src": "media/instruments/nanovoltmeter.jpg",
+          "alt": "The nanovoltmeter (top) and the source meter (bottom) during a heater test at BRIN, September 2026.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/instruments/temperature-control.jpg",
+          "alt": "The temperature program during a real run. The interface is in Indonesian.",
+          "focus": "0% 0%",
+          "width": 1600,
+          "height": 998
+        },
+        {
+          "src": "media/instruments/temperature-bench.jpg",
+          "alt": "The whole bench: microscope on the left, instruments and laptop on the right.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/instruments/tour-temperature.jpg",
+          "alt": "Recording with a simulated heater: setting a target, following the curve and stopping.",
+          "width": 1280,
+          "height": 740,
+          "video": "media/instruments/tour-temperature.mp4"
+        },
+        {
+          "src": "media/instruments/tour-nanovoltmeter.jpg",
+          "alt": "Recording with a simulated nanovoltmeter: logging a thermocouple and marking a field-cooling run.",
+          "width": 1280,
+          "height": 740,
+          "video": "media/instruments/tour-nanovoltmeter.mp4"
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Python",
+        "PyQt5",
+        "Keithley 2182A",
+        "Keithley 2450",
+        "PID control"
+      ]
+    },
+    {
+      "id": "postech-moke-suite",
+      "title": "MOKE software at POSTECH",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "Three programs for the AMEX Laboratory: a viewer that shows the difference from a reference frame live, a contrast enhancer for saved images, and a controller that sets the magnet current through a Keithley 2602. A later version takes images with the current in both directions and computes the Kerr contrast (I+ − I−) / (I+ + I−).",
+      "images": [
+        {
+          "src": "media/instruments/domain-viewer.jpg",
+          "alt": "The domain viewer in use at POSTECH, summer 2026.",
+          "focus": "0% 0%",
+          "width": 706,
+          "height": 495
+        },
+        {
+          "src": "media/instruments/field-controller.jpg",
+          "alt": "The controller for the electromagnet, with 0.83 A through the coil.",
+          "focus": "0% 0%",
+          "width": 792,
+          "height": 360
+        },
+        {
+          "src": "media/instruments/contrast-enhancer.jpg",
+          "alt": "A frame before and after the contrast enhancer.",
+          "focus": "50% 30%",
+          "width": 1140,
+          "height": 620
+        },
+        {
+          "src": "media/instruments/tour-polar-moke.jpg",
+          "alt": "Recording with a simulated camera and magnet: images at both current directions and the resulting contrast.",
+          "width": 1280,
+          "height": 741,
+          "video": "media/instruments/tour-polar-moke.mp4"
+        },
+        {
+          "src": "media/instruments/tour-workflow.jpg",
+          "alt": "Recording with a simulated camera: the first version, from reference to candidate domains.",
+          "width": 1280,
+          "height": 740,
+          "video": "media/instruments/tour-workflow.mp4"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source code",
+          "url": "https://github.com/dietrichtarigan/moke-gui"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "PyQt6",
+        "Basler camera",
+        "Keithley 2602"
+      ]
+    },
+    {
+      "id": "gaussmeter",
+      "title": "Gaussmeter readout",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "Plots the field from an F.W. Bell 5200 gaussmeter and writes the current value to a file, so that the MOKE program can show the field beside each image.",
+      "images": [
+        {
+          "src": "media/instruments/gaussmeter.jpg",
+          "alt": "The gaussmeter on the MOKE bench at BRIN, October 2026.",
+          "focus": "50% 50%",
+          "width": 720,
+          "height": 1280
+        },
+        {
+          "src": "media/instruments/tour-gaussmeter.jpg",
+          "alt": "Recording with a simulated gaussmeter.",
+          "width": 1280,
+          "height": 741,
+          "video": "media/instruments/tour-gaussmeter.mp4"
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Python",
+        "PyQt5",
+        "F.W. Bell 5200"
+      ]
+    },
+    {
+      "id": "microstage",
+      "title": "Magnet stage for the microscope",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "The field at the sample comes from a permanent magnet, so changing the field means moving the magnet. I put together this vertical micrometer stage to fit under the objective, and calibrated the field against distance with a gaussmeter, up to about 350 mT.",
+      "images": [
+        {
+          "src": "media/instruments/microstage-in-place.jpg",
+          "alt": "The stage (right) holding the magnet under the sample, November 2026.",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "src": "media/instruments/microstage.jpg",
+          "alt": "The stage on its own.",
+          "focus": "50% 62%",
+          "width": 720,
+          "height": 1280
+        },
+        {
+          "src": "media/instruments/microstage-calibration.jpg",
+          "alt": "Calibration: the gaussmeter probe is fixed and the magnet moves away from it.",
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Mechanical design",
+        "Magnetic field calibration"
+      ]
+    },
+    {
+      "id": "coil-former",
+      "title": "Coil former for the MOKE setup",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "During my 2025 internship at BRIN I designed the former for an electromagnet coil, sized to fit the MOKE setup. I drew it in SketchUp, the program I had learned for buildings at vocational school.",
+      "images": [
+        {
+          "src": "media/instruments/coil-former-3d.jpg",
+          "alt": "The 3D model with its dimensions, July 2025.",
+          "focus": "50% 38%",
+          "width": 1258,
+          "height": 1213
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "SketchUp",
+        "3D design",
+        "Electromagnet"
+      ]
+    },
+    {
+      "id": "keithley-2450-smu-i",
+      "title": "I–V measurement with a Keithley 2450",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "Written at BRIN in 2025. It runs a voltage sweep over GPIB, measures the current, calculates the resistance and draws the I–V curve as the data comes in. I tested it on a diode against the meter's own data. A newer version from 2026 also fits the resistance.",
+      "images": [
+        {
+          "src": "media/projects/keithley-iv.png",
+          "alt": "I-V measurement window with sweep settings and plot area",
+          "focus": "0% 0%"
+        },
+        {
+          "src": "media/instruments/tour-iv.jpg",
+          "alt": "Recording with a simulated source meter: a sweep and a resistance fit in the 2026 version.",
+          "width": 1280,
+          "height": 740,
+          "video": "media/instruments/tour-iv.mp4"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/Keithley-2450-I-V-Measurement-Program"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "Keithley 2450",
+        "GPIB",
+        "I-V Measurement",
+        "Tkinter",
+        "Real-time Visualization"
+      ]
+    },
+    {
+      "id": "keithley-2450-smu-fet",
+      "title": "Transistor measurement with a Keithley 2450",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "Also from 2025. It measures the output (ID–VD) and transfer (ID–VG) curves of field-effect transistors with Keithley 2450 meters over GPIB. The sweeps run in the background, so the window stays usable, and the data is saved as CSV.",
+      "images": [
+        {
+          "src": "media/projects/keithley-fet.png",
+          "alt": "FET measurement window with GPIB settings and current limits",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/FET-measurement"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "FET Characterization",
+        "Keithley 2450",
+        "Multi-threading",
+        "PyVISA",
+        "Matplotlib"
+      ]
+    },
+    {
+      "id": "kerr-contrast-roi-analyzer",
+      "title": "Kerr contrast from MOKE videos",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "My first program for the Kerr microscope, from the 2025 internship. You select a region in a MOKE video and it plots how the brightness there changes during a field sweep.",
       "images": [
         {
           "src": "media/projects/kerr.png",
@@ -89,63 +580,117 @@
       ]
     },
     {
-      "id": "keithley-2450-smu-i",
-      "title": "Keithley 2450 SMU I-V Curve Measurement Application",
+      "id": "spinstudio",
+      "title": "SpinStudio",
       "status": "done",
-      "category": "instrumentation",
-      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built a modular, fully configurable GUI application for I-V curve measurements using the Keithley 2450 Source Measure Unit (SMU) through a GPIB interface. The application lets users perform voltage sweeps, measure currents, calculate resistances, and visualize I-V curves in real time. It was tested on a diode, and the results closely matched the SMU data, with the I-V curve updating smoothly and accurately.",
+      "category": "vibe",
+      "description": "A simulator for spintronic devices that is used from the browser and can run on the GPU. It has a two-dimensional micromagnetic solver and faster single-spin models. In the picture, a current pushes a skyrmion along a track. I started from the physics in SpinTorch, an open-source solver by Papp, Porod and Csaba.",
       "images": [
         {
-          "src": "media/projects/keithley-iv.png",
-          "alt": "I-V measurement window with sweep settings and plot area",
-          "focus": "0% 0%"
+          "src": "media/vibe/spinstudio.webp",
+          "alt": "SpinStudio: a skyrmion moved along a track by spin-orbit torque.",
+          "focus": "50% 0%",
+          "width": 1600,
+          "height": 788
         }
       ],
       "links": [
         {
           "id": "source-code",
-          "label": "Source Code",
-          "url": "https://github.com/dietrichtarigan/Keithley-2450-I-V-Measurement-Program"
+          "label": "Source code",
+          "url": "https://github.com/dietrichtarigan/SpinStudio"
         }
       ],
       "updates": [],
       "tags": [
         "Python",
-        "Keithley 2450",
-        "GPIB",
-        "I-V Measurement",
-        "Tkinter",
-        "Real-time Visualization"
+        "Micromagnetics",
+        "Neuromorphic devices"
       ]
     },
     {
-      "id": "keithley-2450-smu-fet",
-      "title": "Keithley 2450 SMU FET Measurement Application",
+      "id": "physiscore",
+      "title": "PhysiScore",
       "status": "done",
-      "category": "instrumentation",
-      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I also built a multi-threaded GUI application using Tkinter to automate the electrical characterization of Field-Effect Transistors (FETs). The application uses the pyvisa library to communicate with Keithley 2450 SourceMeter instruments via GPIB, running programmable ID-VD and ID-VG voltage sweeps in background threads to keep the interface responsive. As the sweeps run, the application logs voltage and current data to CSV files using Pandas and provides live, real-time visual feedback of the measurements via dynamic Matplotlib plots.",
+      "category": "vibe",
+      "description": "I wanted to hear a solo and get the lead sheet. PhysiScore takes a recording and writes out a melody with chord symbols that I can edit. Each step of the signal processing is visible and can be adjusted. So far I have only tested it on synthetic recordings, like the ii–V–I in the picture.",
       "images": [
         {
-          "src": "media/projects/keithley-fet.png",
-          "alt": "FET measurement window with GPIB settings and current limits",
-          "focus": "0% 0%"
+          "src": "media/vibe/physiscore.webp",
+          "alt": "PhysiScore: the lead sheet, and the signal it was read from.",
+          "focus": "50% 0%",
+          "width": 1600,
+          "height": 1000
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Signal processing",
+        "Music transcription",
+        "Jazz"
+      ]
+    },
+    {
+      "id": "imip",
+      "title": "Indonesia Materials Intelligence Platform",
+      "status": "done",
+      "category": "vibe",
+      "description": "Indonesia mines a lot of minerals. I wanted to see which of them could end up in a quantum or spintronic device, and through which materials. The map links 1,782 mineral records from the 2026 national inventory to 53 target materials, 3,135 computed (DFT) entries and 43 device concepts, and keeps measured, computed and speculative claims apart.",
+      "images": [
+        {
+          "src": "media/vibe/imip-geology.webp",
+          "alt": "Mineral records on the map of Indonesia.",
+          "focus": "50% 0%",
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "src": "media/vibe/imip-chain.webp",
+          "alt": "One chain, from a mineral to a material to a device idea.",
+          "focus": "50% 0%",
+          "width": 1600,
+          "height": 1000
+        },
+        {
+          "src": "media/vibe/imip-materials.webp",
+          "alt": "The list of target materials.",
+          "focus": "50% 0%",
+          "width": 1600,
+          "height": 1000
         }
       ],
       "links": [
         {
           "id": "source-code",
-          "label": "Source Code",
-          "url": "https://github.com/dietrichtarigan/FET-measurement"
+          "label": "Source code",
+          "url": "https://github.com/dietrichtarigan/Indonesia-Materials-Intelligence-Platform"
         }
       ],
       "updates": [],
       "tags": [
-        "Python",
-        "FET Characterization",
-        "Keithley 2450",
-        "Multi-threading",
-        "PyVISA",
-        "Matplotlib"
+        "Materials data",
+        "Maps"
+      ]
+    },
+    {
+      "id": "spinbase",
+      "title": "SpinBase",
+      "status": "done",
+      "category": "vibe",
+      "description": "A knowledge base on spintronics that runs on my own computer. I ask a question and it answers from the papers I gave it, with a citation for each claim.",
+      "images": [],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source code",
+          "url": "https://github.com/dietrichtarigan/spinbase"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Retrieval",
+        "Local language models"
       ]
     },
     {
@@ -184,7 +729,7 @@
       "title": "IoT-Based Smart Health Monitoring System",
       "status": "done",
       "category": "academic",
-      "description": "I led a cross-disciplinary team to design and build an IoT-based smart health monitoring system that bridges hardware sensing, embedded programming, and web-based data visualization. The system integrates multiple environmental and motion sensors—including pressure, temperature, humidity, and an Inertial Measurement Unit (IMU)—connected to an ESP32 microcontroller for real-time data acquisition and wireless transmission.\n\nThe core challenge was not just collecting sensor data, but making it meaningful and actionable. We built a real-time web dashboard that visualizes the incoming data streams and incorporates AI-driven risk analysis to detect abnormal patterns and generate health alerts. This required careful coordination between firmware development, network protocols, backend processing, and frontend design.\n\nThrough this project, I learned how to manage technical complexity across multiple domains—from low-level sensor calibration and microcontroller programming to cloud integration and user interface design. It was also my first experience leading a team through the full product development cycle, from initial concept and prototyping to final deployment and testing. The project taught me that successful IoT systems depend as much on thoughtful system architecture and data interpretation as they do on individual component performance.",
+      "description": "I led a cross-disciplinary team to design and build an IoT-based smart health monitoring system that bridges hardware sensing, embedded programming, and web-based data visualization. The system integrates multiple environmental and motion sensors—including pressure, temperature, humidity, and an Inertial Measurement Unit (IMU)—connected to an ESP32 microcontroller for real-time data acquisition and wireless transmission. Built for the IEEE ITB Sandbox in 2025, it placed 4th in a national competition.\n\nThe core challenge was not just collecting sensor data, but making it meaningful and actionable. We built a real-time web dashboard that visualizes the incoming data streams and incorporates AI-driven risk analysis to detect abnormal patterns and generate health alerts. This required careful coordination between firmware development, network protocols, backend processing, and frontend design.\n\nThrough this project, I learned how to manage technical complexity across multiple domains—from low-level sensor calibration and microcontroller programming to cloud integration and user interface design. It was also my first experience leading a team through the full product development cycle, from initial concept and prototyping to final deployment and testing. The project taught me that successful IoT systems depend as much on thoughtful system architecture and data interpretation as they do on individual component performance.",
       "images": [
         {
           "src": "media/projects/iot-health-dashboard.png",
@@ -267,53 +812,775 @@
       ]
     }
   ],
+  "vibeCoding": {
+    "intro": "I love jazz, and above all I love to improvise. Ideas come to me suddenly, and some of them are wild. They used to stay ideas. Now, with AI, I can build one straight away and see if it works.\n\nAI wrote most of the code here. The ideas and the decisions are mine."
+  },
   "experience": [
     {
-      "id": "incoming-research-intern",
-      "title": "Incoming Research Intern",
-      "organization": "AMEX Lab (Advanced Materials and Extreme Conditions), POSTECH",
-      "start": "",
+      "id": "brin-thesis",
+      "title": "Undergraduate Researcher",
+      "organization": "Quantum Devices group, BRIN",
+      "start": "2026-08",
       "end": "",
-      "description": "Will be conducting research on transport measurements in topological and van der Waals magnetic materials, under Prof. Jun Sung Kim."
+      "description": "Thesis research on Fe₃GaTe₂ with Dr. Joko Suwardy: sample preparation, field cooling, Kerr microscopy and MuMax3 simulation, plus the software for the camera, heater and gaussmeter."
+    },
+    {
+      "id": "incoming-research-intern",
+      "title": "Research Intern",
+      "organization": "AMEX Laboratory, POSTECH, South Korea",
+      "start": "2026-06",
+      "end": "2026-08",
+      "description": "Skyrmion pinning in strained Fe₃GaTe₂ with Prof. Jun Sung Kim: strain model, grating design, MuMax3 simulation, and a polar MOKE setup that I aligned and wrote the software for."
     },
     {
       "id": "research-intern",
       "title": "Research Intern",
-      "organization": "BRIN",
-      "start": "",
-      "end": "",
-      "description": "Developed a Python instrumentation suite for the Keithley 2450 SMU (GPIB/PyVISA) for automated I–V and FET characterization; built an OpenCV-based ROI analyzer for polar MOKE video measurements of van der Waals magnetic thin films; assisted with Helmholtz coil calibration for out-of-plane field control."
+      "organization": "BRIN, National Research and Innovation Agency",
+      "start": "2025-07",
+      "end": "2025-09",
+      "description": "Wrote Python programs for I–V and transistor measurements with the Keithley 2450 and for reading Kerr contrast from MOKE videos. Designed a coil former to fit the MOKE setup, and helped calibrate a Helmholtz coil for the out-of-plane field."
     },
     {
       "id": "teaching-assistant",
       "title": "Teaching Assistant",
       "organization": "Electromagnetic Fields",
-      "start": "",
-      "end": "",
+      "start": "2026",
+      "end": "2026",
       "description": "Supported undergraduate tutorial sessions and problem-solving discussions in introductory electromagnetics."
     },
     {
       "id": "laboratory-assistant",
       "title": "Laboratory Assistant",
       "organization": "Introductory Physics 1",
-      "start": "",
-      "end": "",
+      "start": "2024-09",
+      "end": "2024-12",
       "description": "Helped with experiment preparation, student guidance, basic calibration checks, and lab session support."
+    },
+    {
+      "id": "quantity-surveyor-intern",
+      "title": "Intern",
+      "organization": "PT Quantity Surveyor Indonesia",
+      "start": "2022",
+      "end": "2022",
+      "description": "Three months during vocational school: bills of quantities, cost estimates and AutoCAD drawings."
     }
   ],
-  "organizations": [],
+  "school": {
+    "heading": "Before physics",
+    "intro": "From 2020 to 2023 I went to SMKN 58 Jakarta, a vocational high school, and studied Building Design and Information Modeling. Nobody there was training me to be a scientist. I learned engineering: to measure, to draw something so that another person can build it, and to work out what it will cost. I still use it when I have to design a part for an experiment.",
+    "series": [
+      {
+        "id": "working-drawings",
+        "title": "Working drawings",
+        "place": "AutoCAD",
+        "date": "",
+        "description": "Plans, elevations and sections from 2021 and 2022, most of them for a two-storey house on an 8 × 15 m plot and a smaller single-storey house. The labels are in Indonesian.",
+        "images": [
+          {
+            "src": "media/school/floor-plan.webp",
+            "alt": "Ground floor of the 8 × 15 m house, scale 1:100, October 2022.",
+            "width": 1600,
+            "height": 1131
+          },
+          {
+            "src": "media/school/front-elevation.webp",
+            "alt": "Front elevation of the same house.",
+            "width": 1600,
+            "height": 1131
+          },
+          {
+            "src": "media/school/section.webp",
+            "alt": "Section through a single-storey house with its materials marked.",
+            "width": 1600,
+            "height": 1131
+          },
+          {
+            "src": "media/school/roof-plan.webp",
+            "alt": "Plan of a hipped roof with a light steel frame, and its trusses.",
+            "width": 1600,
+            "height": 1131
+          },
+          {
+            "src": "media/school/section-a-a.webp",
+            "alt": "Section A–A of a small house, scale 1:50.",
+            "width": 1131,
+            "height": 1600
+          },
+          {
+            "src": "media/school/foundation.webp",
+            "alt": "Foundation detail, scale 1:20.",
+            "width": 1131,
+            "height": 1600
+          }
+        ]
+      },
+      {
+        "id": "three-d-models",
+        "title": "3D models",
+        "place": "SketchUp",
+        "date": "",
+        "description": "A row of boarding rooms, with and without its roof, and three interiors.",
+        "images": [
+          {
+            "src": "media/school/boarding-house-open.jpg",
+            "alt": "Boarding house with half of the roof removed.",
+            "width": 1280,
+            "height": 763
+          },
+          {
+            "src": "media/school/boarding-house.jpg",
+            "alt": "The same building closed.",
+            "width": 1280,
+            "height": 763
+          },
+          {
+            "src": "media/school/living-room.jpg",
+            "alt": "Living room with an upright piano.",
+            "width": 1280,
+            "height": 732
+          },
+          {
+            "src": "media/school/bathroom.jpg",
+            "alt": "Bathroom.",
+            "width": 1280,
+            "height": 732
+          },
+          {
+            "src": "media/school/bedroom.jpg",
+            "alt": "Bedroom.",
+            "width": 1280,
+            "height": 460
+          }
+        ]
+      },
+      {
+        "id": "hand-drawings",
+        "title": "Drawn by hand",
+        "place": "Pencil and pen on paper",
+        "date": "",
+        "description": "Perspective exercises and a site plan.",
+        "images": [
+          {
+            "src": "media/school/interior-perspective.jpg",
+            "alt": "Two-point perspective of a bedroom.",
+            "width": 1196,
+            "height": 926
+          },
+          {
+            "src": "media/school/building-perspective.jpg",
+            "alt": "Perspective of a tower.",
+            "width": 1188,
+            "height": 926
+          },
+          {
+            "src": "media/school/site-plan.jpg",
+            "alt": "Site plan of a house, scale 1:100.",
+            "width": 1280,
+            "height": 881
+          }
+        ]
+      }
+    ]
+  },
+  "organizations": [
+    {
+      "id": "itbjazz-academy",
+      "name": "ITBJazz",
+      "role": "Head of the Academy department",
+      "start": "2025",
+      "end": "2026",
+      "description": "Academy is the department of ITBJazz that teaches. Its job is to help the members become better players. I headed it for the 2025/26 term, with a vice head, a curriculum division and an events division.\n\nOur main programme was Kocheng Klinik, hands-on sessions on playing jazz. On 28 February 2026 we held a special one with the guitarist Andre Dinuth in a campus auditorium, where students got up and played with him.\n\nWe also worked on modules for learning between sessions. I built a website to hold them, starting with The Catz' Module, an introduction to jazz piano that covers technique, theory, playing in a band, and what to listen to. Mentoring and jam sessions were on our programme too.",
+      "images": [
+        {
+          "src": "media/organizations/academy-clinic-audience.jpg",
+          "alt": "The audience at Kocheng Klinik with Andre Dinuth, 28 February 2026",
+          "focus": "50% 60%",
+          "width": 1233,
+          "height": 818
+        },
+        {
+          "src": "media/organizations/academy-heads.jpg",
+          "alt": "Introducing the head (left) and vice head of Academy, on ITBJazz's Instagram",
+          "focus": "50% 42%",
+          "width": 1100,
+          "height": 1293
+        },
+        {
+          "src": "media/organizations/academy-clinic-stage.jpg",
+          "alt": "A student playing with Andre Dinuth at the clinic",
+          "width": 639,
+          "height": 384
+        },
+        {
+          "src": "media/organizations/academy-module.jpg",
+          "alt": "The first jazz piano module on the Academy website",
+          "focus": "0% 40%",
+          "width": 1280,
+          "height": 851
+        }
+      ],
+      "link": "https://www.instagram.com/itb.jazz/"
+    },
+    {
+      "id": "himafi-itb",
+      "name": "HIMAFI ITB",
+      "role": "Head of ARCADE, Alumni Relation and Career Development",
+      "start": "2025",
+      "end": "2026",
+      "description": "HIMAFI is the physics students' association at ITB. For a year I headed ARCADE, its division for alumni and careers, and was the link between the students and the people who had graduated before them. I organised events with alumni, went to theirs, and kept up the contacts in between. Together with alumni we also set up a course for students.\n\nMuch of the work was building tools. I made web forms to collect alumni data, and a page that charts more than 170 registered alumni by company, city and year of entry. For the alumni database I compiled public career information on 372 graduates.\n\nI also built the division's website over several versions, with job and scholarship listings, alumni stories, and an admin page for the team.",
+      "images": [
+        {
+          "src": "media/organizations/arcade-head.jpg",
+          "alt": "Introducing the head of ARCADE, on HIMAFI ITB's Instagram",
+          "focus": "50% 42%",
+          "width": 1280,
+          "height": 1165
+        },
+        {
+          "src": "media/organizations/arcade-site.jpg",
+          "alt": "The ARCADE website",
+          "focus": "0% 50%",
+          "width": 1152,
+          "height": 1032
+        },
+        {
+          "src": "media/organizations/arcade-site-first.jpg",
+          "alt": "An earlier version of the website, from June 2025",
+          "focus": "0% 45%",
+          "width": 960,
+          "height": 816
+        },
+        {
+          "src": "media/organizations/arcade-alumni-chart.jpg",
+          "alt": "Registered alumni by year of entry, from the page I built",
+          "width": 1167,
+          "height": 729
+        }
+      ],
+      "link": "https://www.instagram.com/himafi.itb/"
+    },
+    {
+      "id": "graviton",
+      "name": "GRAVITON",
+      "role": "Team lead and writer",
+      "start": "2025",
+      "end": "2025",
+      "description": "GRAVITON is the physics magazine of HIMAFI ITB. It came out in 2015 and 2017 and then stopped for eight years. I led a small team for the third edition, “Quantum Technology: Transforming the World”, published in June 2025, and wrote two of its articles, on quantum computing in finance and on autonomous nuclear power plants. The magazine is in Indonesian.",
+      "images": [
+        {
+          "src": "media/organizations/graviton-cover.jpg",
+          "alt": "Cover of the third edition of GRAVITON.",
+          "focus": "50% 14%",
+          "width": 586,
+          "height": 830
+        }
+      ],
+      "link": "https://online.fliphtml5.com/qclwwg/wnys/"
+    },
+    {
+      "id": "jazz-aula-barat",
+      "name": "Jazz Aula Barat #8",
+      "role": "Head of Human Resources",
+      "start": "2024-12",
+      "end": "2025-02",
+      "description": "Jazz Aula Barat is the jazz concert held in ITB's west hall since 2013. The eighth one, on 15 February 2025, had Ardhito Pramono and Oele Pattiselano on the bill.\n\nI looked after the committee behind it. I ran the onboarding and offboarding, set up peer-to-peer channels between the teams, and kept an eye on how people were doing. I also played jazz piano at the concert.",
+      "images": [],
+      "link": ""
+    },
+    {
+      "id": "itbjazz",
+      "name": "ITBJazz",
+      "role": "Project manager, Jazzmosphere",
+      "start": "2023-12",
+      "end": "2024-02",
+      "description": "Jazzmosphere was ITBJazz's 14th annual GiG, put on by Majazztic, my cohort of new members. It took place in Jatinangor on 23 February 2024, for more than 300 people. I led the planning and the execution, and kept the teams working together.\n\nI also played keyboard that night, in a city pop band called Pandanpolitan.",
+      "images": [
+        {
+          "src": "media/organizations/jazzmosphere-stage.jpg",
+          "alt": "A band on stage at Jazzmosphere",
+          "focus": "50% 80%",
+          "width": 1440,
+          "height": 1080
+        },
+        {
+          "src": "media/organizations/jazzmosphere-keyboard.jpg",
+          "alt": "On keyboard with Pandanpolitan at Jazzmosphere",
+          "focus": "50% 30%",
+          "width": 405,
+          "height": 464
+        },
+        {
+          "src": "media/organizations/jazzmosphere-audience.jpg",
+          "alt": "The audience at Jazzmosphere",
+          "width": 1197,
+          "height": 749
+        },
+        {
+          "src": "media/organizations/jazzmosphere-committee.jpg",
+          "alt": "Members of the Jazzmosphere committee with the event's sign",
+          "focus": "50% 60%",
+          "width": 1280,
+          "height": 960
+        }
+      ],
+      "link": "https://www.instagram.com/itb.jazz/"
+    },
+    {
+      "id": "itb-student-orchestra",
+      "name": "ITB Student Orchestra",
+      "role": "Cohort leader, Etherneal 2023",
+      "start": "2023-11",
+      "end": "2024-02",
+      "description": "I led Etherneal, the orchestra's 2023 cohort of new members. In February 2024 we put on our own mini concert, The Twilight Serenade: Tomorrow Be Ours. I played piano in it, was one of its arrangers, and worked in the team that managed the musicians.\n\nThis was in my first year at ITB, at the same time as Jazzmosphere.",
+      "images": [
+        {
+          "src": "media/organizations/etherneal-group.jpg",
+          "alt": "Etherneal 2023 after their mini concert, February 2024",
+          "focus": "50% 60%",
+          "width": 1600,
+          "height": 864
+        },
+        {
+          "src": "media/organizations/etherneal-orchestra.jpg",
+          "alt": "The orchestra and its conductor during the mini concert",
+          "width": 1280,
+          "height": 853
+        },
+        {
+          "src": "media/organizations/etherneal-curtain-call.jpg",
+          "alt": "The cohort in front of the audience",
+          "width": 1280,
+          "height": 852
+        },
+        {
+          "src": "media/organizations/etherneal-bow.jpg",
+          "alt": "Taking a bow at the end of a piece",
+          "width": 1280,
+          "height": 853
+        },
+        {
+          "src": "media/organizations/etherneal-pianists.jpg",
+          "alt": "Four of the concert's pianists, as introduced on the cohort's Instagram",
+          "focus": "50% 58%",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "media/organizations/etherneal-arrangers.jpg",
+          "alt": "Four of the concert's arrangers, as introduced on the cohort's Instagram",
+          "focus": "50% 58%",
+          "width": 1000,
+          "height": 1000
+        },
+        {
+          "src": "media/organizations/etherneal-musician-managers.jpg",
+          "alt": "Musician managers for the concert, as introduced on the cohort's Instagram",
+          "focus": "50% 58%",
+          "width": 1000,
+          "height": 998
+        }
+      ],
+      "link": "https://www.instagram.com/etherneal23/"
+    },
+    {
+      "id": "sre-itb",
+      "name": "SRE ITB",
+      "role": "Member, Research Division",
+      "start": "2024-10",
+      "end": "2025",
+      "description": "SRE is the Society of Renewable Energy. This was the more academic side of my time in student groups. Through its training, seminars and workshops I learned the basics of renewable energy. In the research division I co-wrote a draft paper on the potential and challenges of expanding geothermal power in Indonesia.\n\nIn February 2025 I led a team of three that wrote a review paper on combining biogas generators with machine learning, for a competition held by SRE at Universitas Brawijaya. It passed the abstract stage. In May 2025 I led a small team on a solar tracker, where we simulated the panel control with reinforcement learning and built a web dashboard for the prototype.",
+      "images": [],
+      "link": "https://www.instagram.com/sreitb/"
+    },
+    {
+      "id": "uro-itb",
+      "name": "URO ITB",
+      "role": "Member, Programming Division",
+      "start": "2025",
+      "end": "2026",
+      "description": "ITB's underwater robotics team. I joined the programming division to learn. There was no competition for us to prepare for at the time, so this was a smaller commitment than the roles above.\n\nI went through the basics of ROS 2, Raspberry Pi and OpenCV. For the final training task I set up a simulated robot that can be driven with a joystick or find its own way with Nav2.",
+      "images": [],
+      "link": ""
+    },
+    {
+      "id": "aksantara-itb",
+      "name": "AKSANTARA ITB",
+      "role": "Member, RSC Division",
+      "start": "2025",
+      "end": "2026",
+      "description": "ITB's student team for unmanned aerial vehicles. I joined RSC, the division that programs them, and here too I was mostly there to learn, since there was no competition that season.\n\nAfter the training in C++ and microcontrollers, I worked on embedded C for the team's own motor speed controller, which runs on an STM32.",
+      "images": [],
+      "link": ""
+    }
+  ],
   "lectureNotes": {
-    "intro": "",
-    "notes": []
+    "intro": "Study notes from open lectures and online courses, in Indonesian. I had Gemini write them up with every step of the derivations, so that I can go back to one place when I get stuck. Read them with that in mind: they can contain mistakes. The tutorial at the end is one I helped teach.",
+    "notes": [
+      {
+        "id": "semiconductor-diodes",
+        "title": "Electrical characterization: diodes",
+        "course": "Semiconductor characterization",
+        "document": "https://docs.google.com/document/d/1PJ5nLB7I0JHO76NJaE6DO2ytRKWy1eKx9mI667WcjgI/edit",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Notes on a Coursera course by Prof. Trevor Thornton, Arizona State University: p–n junctions, metal contacts and how to measure them.",
+        "images": []
+      },
+      {
+        "id": "rmt-prerequisites",
+        "title": "What to know before random matrices",
+        "course": "Random matrix theory",
+        "document": "https://drive.google.com/file/d/1_Kf0s48krSYIuVgJmF18K3ESs4Ehq-U_/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Background for a physics undergraduate: probability, the delta function and changes of variables.",
+        "images": []
+      },
+      {
+        "id": "rmt-lecture-1",
+        "title": "Lecture 1: level spacing and universality",
+        "course": "Random matrix theory",
+        "document": "https://drive.google.com/file/d/1C_Il0ASMdAOSEoRHx83USS78oXrA-fTv/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "From the ICTP lectures by Pierpaolo Vivo: the Wigner surmise, Poisson spacing and Dyson’s classes.",
+        "images": []
+      },
+      {
+        "id": "rmt-lecture-2",
+        "title": "Lecture 2: the semicircle law",
+        "course": "Random matrix theory",
+        "document": "https://drive.google.com/file/d/1SSt59WpdgwfEf8Utd6O1yVKc1ajzRsxM/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Joint eigenvalue density, the resolvent and the Coulomb gas.",
+        "images": []
+      },
+      {
+        "id": "stochastic-calculus-flow-matching",
+        "title": "From Brownian motion to flow matching",
+        "course": "Stochastic calculus",
+        "document": "https://drive.google.com/file/d/1goLB5DeZAGRkBnZnrn1gEiRwRmrGwrp2/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "A 54-page derivation that goes from stochastic processes through Black–Scholes, Fokker–Planck and Langevin to diffusion models and optimal transport.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-01",
+        "title": "Lecture 1: Financial markets and bond mathematics",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1hx_SipJ5DtL4-cFLT5NhU1ZlgRVoq6Bt/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "How markets are organised, and how bonds are priced.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-02",
+        "title": "Lecture 2: Linear algebra and asset pricing",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1c-nrIlr6NBc0EvYZjm7AE4tL5WLZEikt/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Linear algebra, Markov chains and the fundamental theorem of asset pricing.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-04",
+        "title": "Lecture 4: Linear algebra and probability",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1RS93F_xHYix1WUBH96Npe3BWG2vZEqir/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Singular value decomposition, Perron–Frobenius, probability and PCA.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-05",
+        "title": "Lecture 5: Probability and stochastic processes",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1HwIbAeDoHCk-VGb41rS11CDJO4_RM7Vj/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Distributions, the limit theorems, CAPM and a first look at stochastic processes.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-06",
+        "title": "Lecture 6: Martingales and regression",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1gzJiJUnjYbNTmPaLe1rn-GC7GASzns3y/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Martingales, stopping times, Markov chains and regression.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-07",
+        "title": "Lecture 7: Linear interest rates",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/105Bj2pTHs2NhyX4JqmMPm_K9C_chfKmt/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Rate products, building the curve, and hedging.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-08",
+        "title": "Lecture 8: Regression analysis",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1joPuNHKSQRRW0_tWTaZr4YvmfIr0S5Sm/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Linear regression, continued.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-09",
+        "title": "Lecture 9: Principal component analysis in finance",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1kECDBsiK5BH7pCEdGXGdei0xZBiLw9Ag/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "PCA applied to financial data.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-10",
+        "title": "Lecture 10: Counterparty risk",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1Q1hZsvoVH3wsV7XXg71_mrhFqsXEUdLn/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Reducing the risk that the other side of a trade fails.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-11",
+        "title": "Lecture 11: Regression: regularisation and diagnostics",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1U2BC58Ei4FkQ_r4kHUP4F6Zq3gDelTNh/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Regularisation, diagnostics and CAPM.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-12",
+        "title": "Lecture 12: Time series",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1wZ3VP96nvHwFSJL3K3p-YtIYml-CVhcc/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Time series analysis.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-13",
+        "title": "Lecture 13: Portfolio management",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1EDii-jsP7J9UDc6_APZ8RCxwfaxrVFjH/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Portfolios, gain–loss ratios and crowd behaviour.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-14",
+        "title": "Lecture 14: Brownian motion",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1-ZPMHmR5BUrEdVOzkJQfeQudjOdPaS-m/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Brownian motion, diffusion, reflection and quadratic variation.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-18",
+        "title": "Lecture 18: Biomedical and fusion portfolios",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1yYkRIDAXfPxjy9Fiimrz_HowKQrXSCJQ/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Financing long and uncertain research.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-19",
+        "title": "Lecture 19: Volatility",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1Mh0bs-in55GJZoAQK4T04yf1DwUHNKO-/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "SARIMA, jump diffusion, and ARCH and GARCH models.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-20",
+        "title": "Lecture 20: An exchange for event contracts",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1Y2-QMTTg75WrC8zQtivx5eKXeXn4IEld/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "The story of Kalshi.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-21",
+        "title": "Lecture 21: Black–Scholes and risk-neutral valuation",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/1BUC-jQUzZaQ2sJnA-p0pUAHTm46ilvsM/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "The Black–Scholes formula, next to the diffusion equation it resembles.",
+        "images": []
+      },
+      {
+        "id": "mit-18642-23",
+        "title": "Lecture 23: Machine learning",
+        "course": "MIT 18.642, Mathematics with Applications in Finance",
+        "document": "https://drive.google.com/file/d/18tmcddzMUGYAMGrMfK8wMtYFcsTM4Ew6/view",
+        "video": "",
+        "by": "ai",
+        "date": "2026-12",
+        "summary": "Neural networks and reinforcement learning, from the lecture by John Hull.",
+        "images": []
+      },
+      {
+        "id": "mathematical-physics-2-exam-1",
+        "title": "Exam 1 tutorial, part 1",
+        "course": "Mathematical Physics II",
+        "document": "",
+        "video": "https://youtu.be/W6lmQYZELSs",
+        "by": "me",
+        "date": "2025-04",
+        "summary": "Exam review session for physics students at ITB, taught in Indonesian with two other tutors.",
+        "images": []
+      }
+    ]
   },
   "photography": {
     "intro": "",
     "series": []
   },
   "music": {
-    "intro": "",
-    "concerts": [],
-    "tracks": []
+    "intro": "Before university I placed second nationally in the Senior Division of the 2022 Yamaha Piano Competition. At ITB I kept giving music a large share of my time: jazz piano with student groups, Ravel with the ITB Student Orchestra, and a song released on Spotify.\n\nIn early 2024, my first year, I was running a jazz event for more than 300 people and leading my cohort in the orchestra at the same time. In 2025/26 I headed two groups at once: the teaching department of ITBJazz, and the alumni division of the physics students' association. Those hours came out of my study time, and some of my grades show it. Here is some of what I was working on.",
+    "concerts": [
+      {
+        "id": "ravel-toccata",
+        "title": "Ravel: Toccata from Le Tombeau de Couperin",
+        "url": "https://youtu.be/tq26jHQsn6s",
+        "date": "2026",
+        "venue": "Serenade of Emotion, ITB Student Orchestra",
+        "programme": "Playing the closing movement of Ravel's piano suite.",
+        "images": []
+      },
+      {
+        "id": "blue-skies",
+        "title": "Blue Skies",
+        "url": "https://youtu.be/Tva6FGF8otA",
+        "date": "2025-02-15",
+        "venue": "Jazz Aula Barat #8, ITB",
+        "programme": "Playing jazz piano with PSM ITB, the student choir.",
+        "images": [
+          {
+            "src": "media/music/blue-skies.jpg",
+            "alt": "The ITB student choir singing on stage at Jazz Aula Barat #8",
+            "width": 1280,
+            "height": 720
+          }
+        ]
+      },
+      {
+        "id": "lady-is-a-tramp",
+        "title": "The Lady Is a Tramp",
+        "url": "https://youtu.be/Kw0NtEsBr7w",
+        "date": "2025-02-15",
+        "venue": "Jazz Aula Barat #8, ITB",
+        "programme": "Playing jazz piano with ITBJazz.",
+        "images": [
+          {
+            "src": "media/music/the-lady-is-a-tramp.jpg",
+            "alt": "ITB Jazz singers and band on stage at Jazz Aula Barat #8",
+            "width": 1280,
+            "height": 720
+          }
+        ]
+      },
+      {
+        "id": "after-the-love-has-gone",
+        "title": "After the Love Has Gone",
+        "url": "https://youtu.be/pMdAu0tt1a8",
+        "date": "2025-02-15",
+        "venue": "Jazz Aula Barat #8, ITB",
+        "programme": "Playing jazz piano with ITBJazz, on the Earth, Wind & Fire ballad.",
+        "images": [
+          {
+            "src": "media/music/after-the-love-has-gone.jpg",
+            "alt": "ITB Jazz singers and a guitarist on stage at Jazz Aula Barat #8",
+            "width": 1280,
+            "height": 720
+          }
+        ]
+      },
+      {
+        "id": "amour-tes-la",
+        "title": "Amour T'es Là",
+        "url": "https://youtu.be/vhoMEGGT-JI",
+        "date": "2025-02-15",
+        "venue": "Jazz Aula Barat #8, ITB",
+        "programme": "Playing jazz piano with ITBJazz, on a Snarky Puppy tune.",
+        "images": [
+          {
+            "src": "media/music/amour-tes-la.jpg",
+            "alt": "ITB Jazz saxophonists on stage at Jazz Aula Barat #8",
+            "width": 1280,
+            "height": 720
+          }
+        ]
+      },
+      {
+        "id": "yamaha-2022",
+        "title": "Yamaha Piano Competition",
+        "url": "https://youtu.be/R2fK_qXh0Ys",
+        "date": "2022",
+        "venue": "",
+        "programme": "Second place in the Senior Division at the national level, representing Yamaha Music School Gatot Subroto, Jakarta.",
+        "images": []
+      }
+    ],
+    "tracks": [
+      {
+        "id": "dunia-baru",
+        "title": "Dunia Baru",
+        "artist": "Aku Masuk ITB, Neila Khansa, Andhika Bagaskara, Dietrich Tarigan, Musik AMI Choir",
+        "url": "https://open.spotify.com/track/3XzZm5ev45zIxJszuLRi0V",
+        "note": "Released in April 2024."
+      }
+    ]
   },
   "skillGroups": [
     {
@@ -329,7 +1596,7 @@
       "id": "programming",
       "title": "Programming",
       "items": [
-        "Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)",
+        "Python (NumPy, pandas, matplotlib, OpenCV, PyVISA, PyQt)",
         "C++ (ImGui, SFML)",
         "Embedded C (Arduino, ESP32)"
       ]
@@ -339,8 +1606,9 @@
       "title": "Experimental",
       "items": [
         "Polar MOKE microscopy",
-        "I–V & FET characterization",
-        "Helmholtz coil calibration"
+        "I–V and FET characterization",
+        "Magnet and coil calibration",
+        "Cleanroom substrate preparation"
       ]
     },
     {
@@ -352,20 +1620,153 @@
         "GPIB / PyVISA",
         "Linux / HPC"
       ]
+    },
+    {
+      "id": "design",
+      "title": "Design",
+      "items": [
+        "AutoCAD",
+        "SketchUp",
+        "Technical drawing",
+        "Cost estimation"
+      ]
     }
   ],
   "coursework": [
     {
+      "id": "nanotechnology-makers-course",
+      "title": "Nanotechnology: A Maker’s Course",
+      "issuer": "Duke University, NC State University and UNC-Chapel Hill",
+      "date": "2026-04-17",
+      "link": "https://www.coursera.org/account/accomplishments/verify/QX7YJTEQKNWW",
+      "images": [
+        {
+          "src": "media/certificates/nanotechnology.webp",
+          "alt": "",
+          "width": 1198,
+          "height": 926
+        }
+      ]
+    },
+    {
+      "id": "microwave-engineering",
+      "title": "Microwave engineering and antennas",
+      "issuer": "Eindhoven University of Technology",
+      "date": "2026-04-07",
+      "link": "https://www.coursera.org/account/accomplishments/verify/JB7ONH8KYY8T",
+      "images": [
+        {
+          "src": "media/certificates/microwave-engineering.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
+    },
+    {
       "id": "modern-topics-in-condensed",
       "title": "Modern Topics in Condensed Matter Physics",
-      "issuer": "University of Colorado Boulder · Coursera",
-      "link": "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30"
+      "issuer": "University of Colorado Boulder",
+      "date": "2026-04-07",
+      "link": "https://www.coursera.org/account/accomplishments/verify/8DGFB76RTBLF",
+      "images": [
+        {
+          "src": "media/certificates/condensed-matter.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
+    },
+    {
+      "id": "introduction-to-microfabrication",
+      "title": "Introduction to Microfabrication",
+      "issuer": "University of Minnesota",
+      "date": "2026-03-29",
+      "link": "https://www.coursera.org/account/accomplishments/verify/0X1EZ4FE6P25",
+      "images": [
+        {
+          "src": "media/certificates/microfabrication.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
     },
     {
       "id": "introduction-to-quantum-information",
       "title": "Introduction to Quantum Information",
-      "issuer": "KAIST · Coursera",
-      "link": "https://coursera.org/share/d08361620156673e60535ddf44f5ec37"
+      "issuer": "KAIST",
+      "date": "2026-03-28",
+      "link": "https://www.coursera.org/account/accomplishments/verify/LYPBZFIA30D4",
+      "images": [
+        {
+          "src": "media/certificates/quantum-information.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
+    },
+    {
+      "id": "c-programming-getting-started",
+      "title": "C Programming: Getting Started",
+      "issuer": "Dartmouth College and Institut Mines-Télécom",
+      "date": "2026-03-24",
+      "link": "https://www.coursera.org/account/accomplishments/verify/AJWD7EC3HC7P",
+      "images": [
+        {
+          "src": "media/certificates/c-programming.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
+    },
+    {
+      "id": "deep-learning-specialization",
+      "title": "Deep Learning Specialization (5 courses)",
+      "issuer": "DeepLearning.AI",
+      "date": "2025-11-01",
+      "link": "https://www.coursera.org/account/accomplishments/specialization/QULPLMRMHOBP",
+      "images": [
+        {
+          "src": "media/certificates/deep-learning.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
+    },
+    {
+      "id": "introduction-to-tensorflow",
+      "title": "Introduction to TensorFlow for AI, Machine Learning, and Deep Learning",
+      "issuer": "DeepLearning.AI",
+      "date": "2025-10-14",
+      "link": "https://www.coursera.org/account/accomplishments/verify/044V4VYAEETH",
+      "images": [
+        {
+          "src": "media/certificates/tensorflow.webp",
+          "alt": "",
+          "width": 1198,
+          "height": 926
+        }
+      ]
+    },
+    {
+      "id": "machine-learning-specialization",
+      "title": "Machine Learning Specialization (3 courses)",
+      "issuer": "DeepLearning.AI and Stanford University",
+      "date": "2025-08-14",
+      "link": "https://www.coursera.org/account/accomplishments/specialization/DQH2XCTOOZ1H",
+      "images": [
+        {
+          "src": "media/certificates/machine-learning.webp",
+          "alt": "",
+          "width": 1100,
+          "height": 850
+        }
+      ]
     }
   ],
   "personalNote": {

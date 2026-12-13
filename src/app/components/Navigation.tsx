@@ -1,19 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import type { SiteContent } from "../content/schema";
+import type { Project, SiteContent } from "../content/schema";
 import { isDraftView, useContent } from "../content/useContent";
 import { useTheme } from "../hooks/useTheme";
 
-type Link = { id: string; label: string; empty?: (content: SiteContent) => boolean };
+type Link = {
+  id: string;
+  label: string;
+  /** Only in the menu: the row at the top has no room for every section. */
+  menuOnly?: boolean;
+  empty?: (content: SiteContent) => boolean;
+};
+
+const noProject = (category: Project["category"]) => (c: SiteContent) => !c.projects.some((p) => p.category === category);
 
 const LINKS: Link[] = [
   { id: "about", label: "About" },
   { id: "research", label: "Research" },
+  { id: "instruments", label: "Instruments", empty: noProject("instrumentation") },
   { id: "projects", label: "Projects" },
+  { id: "vibe-coding", label: "Vibe coding", menuOnly: true, empty: noProject("vibe") },
   { id: "experience", label: "Experience" },
+  { id: "certificates", label: "Certificates", menuOnly: true, empty: (c) => c.coursework.length === 0 },
+  { id: "school", label: "Vocational school", menuOnly: true, empty: (c) => c.school.series.length === 0 },
   { id: "organizations", label: "Organizations", empty: (c) => c.organizations.length === 0 },
-  { id: "lecture-notes", label: "Notes", empty: (c) => c.lectureNotes.notes.length === 0 },
-  { id: "photography", label: "Photography", empty: (c) => c.photography.series.length === 0 },
+  { id: "lecture-notes", label: "Lecture notes", menuOnly: true, empty: (c) => c.lectureNotes.notes.length === 0 },
+  { id: "photography", label: "Photography", menuOnly: true, empty: (c) => c.photography.series.length === 0 },
   { id: "music", label: "Music", empty: (c) => c.music.concerts.length + c.music.tracks.length === 0 },
   { id: "contact", label: "Contact" },
 ];
@@ -21,8 +33,6 @@ const LINKS: Link[] = [
 export default function Navigation() {
   const content = useContent();
   const links = LINKS.filter((l) => isDraftView || !l.empty?.(content));
-  // With every section filled the row of links needs a wider screen.
-  const many = links.length > 7;
   const ids = links.map((l) => l.id).join(" ");
   const { theme, toggle } = useTheme();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -85,11 +95,12 @@ export default function Navigation() {
         </a>
 
         <div data-quiet className="-mr-3 flex items-center">
-          <ul className={`mr-3 hidden items-center gap-7 text-[0.9375rem] ${many ? "xl:flex" : "lg:flex"}`}>
-            {links.map((link) => (
+          <ul className="mr-3 hidden items-center gap-7 text-[0.9375rem] xl:flex">
+            {links.filter((l) => !l.menuOnly).map((link) => (
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
+                  onClick={() => setOpen(false)}
                   aria-current={active === link.id ? "location" : undefined}
                   className={`underline-offset-[0.35em] transition-colors hover:text-ink ${
                     active === link.id ? "text-ink underline" : solid ? "text-ink-soft" : "text-ink"
@@ -116,8 +127,8 @@ export default function Navigation() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            aria-controls="mobile-menu"
-            className={`icon-button ${many ? "xl:hidden" : "lg:hidden"}`}
+            aria-controls="menu"
+            className="icon-button"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -126,15 +137,15 @@ export default function Navigation() {
 
       {open && (
         <ul
-          id="mobile-menu"
-          className={`wrap max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-paper pb-6 pt-3 ${many ? "xl:hidden" : "lg:hidden"}`}
+          id="menu"
+          className="wrap max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-paper pb-6 pt-3 md:columns-3 md:gap-x-12 md:pb-8 md:pt-5"
         >
           {links.map((link) => (
-            <li key={link.id}>
+            <li key={link.id} className="break-inside-avoid">
               <a
                 href={`#${link.id}`}
                 onClick={() => setOpen(false)}
-                className="block py-2.5 text-2xl font-semibold tracking-[-0.02em]"
+                className="block py-2 text-[1.375rem] md:py-2.5 md:text-2xl font-semibold tracking-[-0.02em]"
               >
                 {link.label}
               </a>

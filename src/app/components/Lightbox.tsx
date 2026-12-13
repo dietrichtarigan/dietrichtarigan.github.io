@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
+import type { ImageRef } from "../content/schema";
+import { mediaUrl } from "../content/useContent";
 import { Formula } from "../lib/text";
 import FullScreen, { closeFullScreen } from "./FullScreen";
 
@@ -12,6 +14,27 @@ export type Plate = {
   /** Low-resolution solver output that should scale without blurring. */
   pixelated?: boolean;
 };
+
+export const toPlate = (image: ImageRef, title: string): Plate => ({
+  src: mediaUrl(image.src),
+  alt: image.alt || title,
+  caption: image.alt || title,
+  video: image.video && mediaUrl(image.video),
+});
+
+/** Marks a still frame that opens a recording. Its parent has to be positioned. */
+export function RecordingMark({ compact = false }: { compact?: boolean }) {
+  return (
+    <span
+      className={`absolute flex items-center gap-1.5 rounded-full bg-black text-sm font-medium text-white ${
+        compact ? "bottom-2 left-2 p-1.5" : "bottom-3 left-3 px-3 py-1.5"
+      }`}
+    >
+      <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+      <span className={compact ? "sr-only" : ""}>Play recording</span>
+    </span>
+  );
+}
 
 /** Full-screen viewer for a set of figures. */
 export function useLightbox(plates: Plate[]): { open: (index: number) => void; viewer: ReactNode } {
@@ -93,7 +116,7 @@ export function useLightbox(plates: Plate[]): { open: (index: number) => void; v
             loop
             muted
             playsInline
-            className="h-full max-w-full object-contain"
+            className="max-h-full w-full object-contain md:h-full md:w-auto md:max-w-full"
           />
         ) : (
           <img

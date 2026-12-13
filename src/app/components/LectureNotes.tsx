@@ -8,7 +8,7 @@ import EmptySection from "./EmptySection";
 import FullScreen, { closeFullScreen } from "./FullScreen";
 import { useShowMore } from "./useShowMore";
 
-const PREVIEW_NOTES = 6;
+const PREVIEW_NOTES = 3;
 
 type View = "video" | "document";
 const VIEWS: { view: View; name: string; verb: string; Icon: typeof Play }[] = [

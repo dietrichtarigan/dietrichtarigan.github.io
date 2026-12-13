@@ -5,6 +5,12 @@ import { Formula, formatPeriod } from "../lib/text";
 import EmptySection from "./EmptySection";
 import Photos from "./Photos";
 
+function linkText(url: string, name: string) {
+  const host = new URL(url).hostname;
+  if (/(^|\.)instagram\.com$/.test(host)) return "See the Instagram account";
+  return /(^|\.)fliphtml5\.com$/.test(host) ? "Read the magazine" : `Visit ${name}`;
+}
+
 export default function Organizations() {
   const { organizations } = useContent();
   if (organizations.length === 0) return <EmptySection id="organizations" title="Organizations" />;
@@ -33,7 +39,7 @@ export default function Organizations() {
                       )}
                       {safeUrl(org.link) && (
                         <a href={org.link} {...EXTERNAL} className="link mt-4 inline-flex items-center gap-1.5 py-1 font-medium">
-                          Visit {org.name}
+                          {linkText(org.link, org.name)}
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </a>
                       )}

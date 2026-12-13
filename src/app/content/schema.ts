@@ -15,15 +15,27 @@ export const CONTENT_VERSION = 2;
 /**
  * `src` is relative to /public. `focus` is a CSS object-position. Photos added
  * in the dashboard also have their pixel size and a smaller copy for phones.
+ * With a `video`, the photo is the still frame that starts the recording.
  */
-export type ImageRef = { src: string; alt: string; focus?: string; width?: number; height?: number; small?: string };
+export type ImageRef = {
+  src: string;
+  alt: string;
+  focus?: string;
+  width?: number;
+  height?: number;
+  small?: string;
+  video?: string;
+};
 
 type Base = { label: string; hint?: string; required?: boolean };
 type TextField = Base & { kind: "text"; long?: boolean };
 /** "video" is YouTube or a Drive file, "document" is a Drive file or a Docs, Slides or Sheets document. */
 type UrlField = Base & { kind: "url"; site?: "video" | "document" | "spotify" };
-/** "day" is YYYY-MM-DD. "month" is YYYY-MM, or just YYYY when that is all that is known. */
-type DateField = Base & { kind: "day" | "month" };
+/**
+ * "day" is YYYY-MM-DD. "month" is YYYY-MM, or just YYYY when that is all that
+ * is known. `withDay` lets a "month" also carry the day.
+ */
+type DateField = Base & { kind: "day" | "month"; withDay?: boolean };
 type ChoiceField = Base & { kind: "choice"; options: readonly { value: string; label: string }[] };
 /** Arrays of strings, differing only in how the dashboard splits the text. */
 type StringsField = Base & { kind: "paragraphs" | "lines" | "tags" };
@@ -74,6 +86,30 @@ const PERIOD = {
   end: { kind: "month", label: "Selesai", hint: "Kosongkan kalau masih berjalan." },
 } as const;
 
+const PHOTO_SERIES = {
+  title: { kind: "text", label: "Judul seri", required: true },
+  place: { kind: "text", label: "Tempat" },
+  date: { kind: "month", label: "Waktu" },
+  description: { kind: "text", label: "Cerita", long: true },
+  images: {
+    kind: "images",
+    label: "Foto",
+    required: true,
+    whole: true,
+    hint: "Bisa pilih banyak sekaligus. Foto tampil utuh tanpa dipotong, dengan urutan seperti di sini.",
+  },
+} as const;
+
+const LINKS = {
+  kind: "list",
+  label: "Tautan",
+  title: "label",
+  fields: {
+    label: { kind: "text", label: "Teks", required: true },
+    url: { kind: "url", label: "Alamat", required: true },
+  },
+} as const;
+
 export const SCHEMA = {
   site: {
     kind: "group",
@@ -95,7 +131,7 @@ export const SCHEMA = {
     fields: {
       heading: { kind: "text", label: "Judul" },
       paragraphs: { kind: "paragraphs", label: "Paragraf" },
-      photo: { kind: "images", label: "Foto profil", max: 1 },
+      photo: { kind: "images", label: "Foto profil", max: 3, hint: "Foto pertama tampil besar, yang lain kecil di bawahnya." },
     },
   },
   researchInterests: {
@@ -121,10 +157,35 @@ export const SCHEMA = {
       tags: { kind: "tags", label: "Tags" },
     },
   },
+  researchStudies: {
+    kind: "list",
+    label: "Riset lain",
+    hint: "Tampil di bawah riset skripsi, dengan urutan seperti di sini.",
+    title: "title",
+    fields: {
+      title: { kind: "text", label: "Judul", required: true },
+      place: { kind: "text", label: "Tempat" },
+      ...PERIOD,
+      description: { kind: "text", label: "Deskripsi", long: true, required: true },
+      images: {
+        kind: "images",
+        label: "Gambar dan foto",
+        whole: true,
+        hint: "Tampil utuh. Keterangannya ikut tampil di bawah gambar.",
+      },
+      links: LINKS,
+    },
+  },
+  instruments: {
+    kind: "group",
+    label: "Instrumen",
+    hint: "Isinya diatur di bagian Proyek, dengan kategori “Instrumen dan software lab”.",
+    fields: { intro: { kind: "text", label: "Pengantar", long: true } },
+  },
   projects: {
     kind: "list",
     label: "Proyek",
-    hint: "Proyek berstatus “Sedang dibangun” tampil paling atas. Saat selesai, ganti statusnya dan ia pindah ke kategorinya.",
+    hint: "Kategori menentukan di bagian mana proyek tampil. Yang berstatus “Sedang dibangun” tampil paling atas di bagiannya.",
     title: "title",
     fields: {
       title: { kind: "text", label: "Judul", required: true },
@@ -143,21 +204,14 @@ export const SCHEMA = {
         options: [
           { value: "independent", label: "Proyek mandiri" },
           { value: "instrumentation", label: "Instrumen dan software lab" },
+          { value: "vibe", label: "Vibe coding" },
           { value: "academic", label: "Proyek akademik" },
           { value: "archive", label: "Arsip (tautan saja)" },
         ],
       },
       description: { kind: "text", label: "Deskripsi", long: true, required: true },
       images: { kind: "images", label: "Foto", hint: "Foto pertama jadi sampul." },
-      links: {
-        kind: "list",
-        label: "Tautan",
-        title: "label",
-        fields: {
-          label: { kind: "text", label: "Teks", required: true },
-          url: { kind: "url", label: "Alamat", required: true },
-        },
-      },
+      links: LINKS,
       updates: {
         kind: "list",
         label: "Catatan perkembangan",
@@ -172,6 +226,12 @@ export const SCHEMA = {
       tags: { kind: "tags", label: "Tags" },
     },
   },
+  vibeCoding: {
+    kind: "group",
+    label: "Vibe coding",
+    hint: "Isinya diatur di bagian Proyek, dengan kategori “Vibe coding”.",
+    fields: { intro: { kind: "text", label: "Pengantar", long: true } },
+  },
   experience: {
     kind: "list",
     label: "Pengalaman",
@@ -181,6 +241,16 @@ export const SCHEMA = {
       organization: { kind: "text", label: "Tempat" },
       ...PERIOD,
       description: { kind: "text", label: "Deskripsi", long: true },
+    },
+  },
+  school: {
+    kind: "group",
+    label: "SMK",
+    hint: "Gambar teknik dan desain dari SMK. Bagian ini baru muncul di situs setelah ada minimal satu seri.",
+    fields: {
+      heading: { kind: "text", label: "Judul" },
+      intro: { kind: "text", label: "Pengantar", long: true },
+      series: { kind: "list", label: "Seri gambar", title: "title", fields: PHOTO_SERIES },
     },
   },
   organizations: {
@@ -255,19 +325,7 @@ export const SCHEMA = {
         kind: "list",
         label: "Seri foto",
         title: "title",
-        fields: {
-          title: { kind: "text", label: "Judul seri", required: true },
-          place: { kind: "text", label: "Tempat" },
-          date: { kind: "month", label: "Waktu" },
-          description: { kind: "text", label: "Cerita", long: true },
-          images: {
-            kind: "images",
-            label: "Foto",
-            required: true,
-            whole: true,
-            hint: "Bisa pilih banyak sekaligus. Foto tampil utuh tanpa dipotong, dengan urutan seperti di sini.",
-          },
-        },
+        fields: PHOTO_SERIES,
       },
     },
   },
@@ -291,7 +349,7 @@ export const SCHEMA = {
             required: true,
             hint: `Link YouTube dari tombol Bagikan (waktu mulai ?t=… ikut terbaca), atau video di Drive. ${SHARE_HINT}`,
           },
-          date: { kind: "month", label: "Waktu" },
+          date: { kind: "month", withDay: true, label: "Waktu", hint: "Bulan dan tanggal boleh kosong." },
           venue: { kind: "text", label: "Tempat" },
           programme: { kind: "text", label: "Repertoar atau catatan", long: true },
           images: {
@@ -334,10 +392,13 @@ export const SCHEMA = {
     kind: "list",
     label: "Sertifikat",
     title: "title",
+    newest: "date",
     fields: {
       title: { kind: "text", label: "Judul", required: true },
       issuer: { kind: "text", label: "Penyelenggara" },
-      link: { kind: "url", label: "Link" },
+      date: { kind: "month", withDay: true, label: "Tanggal terbit", hint: "Yang terbaru tampil paling atas." },
+      link: { kind: "url", label: "Link verifikasi" },
+      images: { kind: "images", label: "Gambar sertifikat", max: 1, whole: true },
     },
   },
   personalNote: {
@@ -372,6 +433,7 @@ export type SiteContent = Infer<typeof SCHEMA> & {
   updated: string;
 };
 export type Project = SiteContent["projects"][number];
+export type ResearchStudy = SiteContent["researchStudies"][number];
 export type Organization = SiteContent["organizations"][number];
 export type LectureNote = SiteContent["lectureNotes"]["notes"][number];
 export type PhotoSeries = SiteContent["photography"]["series"][number];
@@ -384,6 +446,7 @@ export type Problem = { path: string[]; where: string; message: string };
 export const newId = () => [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 const IMAGE_PATH = /^media\/(?:[\w-]+\/)*[\w-]+\.(?:png|jpe?g|webp|gif|avif)$/;
+const VIDEO_PATH = /^media\/(?:[\w-]+\/)*[\w-]+\.(?:mp4|webm)$/;
 const FOCUS = /^\d{1,3}% \d{1,3}%$/;
 const LINK_PROBLEM = {
   video: "Harus link video YouTube, atau link satu file di Google Drive (bukan folder).",
@@ -394,9 +457,9 @@ const READ_LINK = { video: embedRef, document: driveRef, spotify: spotifyRef };
 const isSize = (v: unknown): v is number => Number.isInteger(v) && Number(v) > 0;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-function isRealDate(value: string, kind: "day" | "month") {
-  const match = (kind === "day" ? /^(\d{4})-(\d{2})-(\d{2})$/ : /^(\d{4})(?:-(\d{2}))?$/).exec(value);
-  if (!match) return false;
+function isRealDate(value: string, { kind, withDay }: DateField) {
+  const match = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(value);
+  if (!match || (kind === "day" ? !match[3] : match[3] && !withDay)) return false;
   const [year, month, day] = [Number(match[1]), Number(match[2] ?? 1), Number(match[3] ?? 1)];
   const date = new Date(Date.UTC(year, month - 1, day));
   return year >= 1990 && year <= 2100 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
@@ -448,13 +511,15 @@ export function check(raw: unknown): { content: SiteContent; problems: Problem[]
         return images.map((image): ImageRef => {
           const src = String(image.src ?? "");
           if (!IMAGE_PATH.test(src)) report(`Alamat foto tidak valid: ${src || "kosong"}.`);
-          const { alt, focus, width, height, small } = image;
+          const { alt, focus, width, height, small, video } = image;
+          if (video !== undefined && !VIDEO_PATH.test(String(video))) report(`Alamat rekaman tidak valid: ${video}.`);
           return {
             src,
             alt: typeof alt === "string" ? alt : "",
             ...(typeof focus === "string" && FOCUS.test(focus) && { focus }),
             ...(isSize(width) && isSize(height) && { width, height }),
             ...(typeof small === "string" && IMAGE_PATH.test(small) && { small }),
+            ...(typeof video === "string" && VIDEO_PATH.test(video) && { video }),
           };
         });
       }
@@ -481,7 +546,7 @@ export function check(raw: unknown): { content: SiteContent; problems: Problem[]
         } else if (field.kind === "url") {
           if (field.site && !READ_LINK[field.site](text)) report(LINK_PROBLEM[field.site]);
           else if (!safeUrl(text)) report("Link harus diawali https://.");
-        } else if ((field.kind === "day" || field.kind === "month") && !isRealDate(text, field.kind)) {
+        } else if ((field.kind === "day" || field.kind === "month") && !isRealDate(text, field)) {
           report("Tanggalnya tidak valid.");
         }
         return text;
@@ -515,10 +580,11 @@ export function withoutHidden<T>(value: T): T {
   return value;
 }
 
-/** Every image file used anywhere in the content, smaller copies included. */
+/** Every image file used anywhere in the content, with its smaller copy and recording. */
 export function imagePaths(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(imagePaths);
   if (!isObject(value)) return [];
-  const own = [value.src, value.small].filter((path) => typeof path === "string");
+  // Only next to a `src`: a lecture note also has a `video`, and that is a link.
+  const own = typeof value.src === "string" ? [value.src, value.small, value.video].filter((path) => typeof path === "string") : [];
   return [...own, ...Object.values(value).flatMap(imagePaths)];
 }

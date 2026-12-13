@@ -1,6 +1,7 @@
 import { useContent } from "../content/useContent";
 import { Formula } from "../lib/text";
-import { useLightbox, type Plate } from "./Lightbox";
+import { RecordingMark, useLightbox, type Plate } from "./Lightbox";
+import Study from "./Study";
 
 const media = (file: string) => `${import.meta.env.BASE_URL}media/research/${file}`;
 
@@ -53,7 +54,7 @@ const PLATES: Record<string, Plate> = {
 const ORDER = Object.keys(PLATES);
 
 export default function ResearchProjects() {
-  const { researchThesis: thesis } = useContent();
+  const { researchThesis: thesis, researchStudies } = useContent();
   const { open, viewer } = useLightbox(ORDER.map((id) => PLATES[id]));
 
   const figure = (id: string, frame: string, fit = "object-cover") => {
@@ -74,11 +75,7 @@ export default function ResearchProjects() {
             decoding="async"
             className={`h-full w-full ${fit} ${plate.pixelated ? "[image-rendering:pixelated]" : ""}`}
           />
-          {plate.video && (
-            <span className="absolute bottom-3 left-3 rounded-full bg-black px-3 py-1.5 text-sm font-medium text-white">
-              Play recording
-            </span>
-          )}
+          {plate.video && <RecordingMark compact />}
         </button>
         <figcaption className="mt-3 max-w-[38rem] text-sm leading-relaxed text-ink-soft">
           <span className="font-semibold text-ink">Fig. {number}.</span> <Formula>{plate.caption}</Formula>
@@ -105,7 +102,7 @@ export default function ResearchProjects() {
             <p className="prose-copy">
               <Formula>{thesis.intro}</Formula>
             </p>
-            <h3 className="mt-10 text-xl tracking-[-0.01em]">Where it stands</h3>
+            <h3 className="mt-10 text-xl tracking-[-0.01em]">What I have found so far</h3>
             <ul className="mt-4 border-t border-line">
               {thesis.statusChallenges.map((item, i) => (
                 <li key={i} className="border-b border-line py-4 leading-relaxed">
@@ -136,6 +133,10 @@ export default function ResearchProjects() {
             {figure("sweep", "aspect-[1/2]")}
           </div>
         </div>
+
+        {researchStudies.map((study) => (
+          <Study key={study.id} study={study} />
+        ))}
       </div>
       {viewer}
     </section>

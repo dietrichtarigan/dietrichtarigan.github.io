@@ -12,7 +12,8 @@ sesi AI / edit manual ─┘        (+ public/media)
 
 - [`src/app/content/schema.ts`](src/app/content/schema.ts) menjelaskan setiap bagian dan kolomnya. Formulir dashboard, pemeriksaan isi, dan tipe TypeScript semuanya diturunkan dari file itu.
 - Kalau `content.json` salah (kolom wajib kosong, link tidak dikenali, foto tidak ada), build berhenti dan menyebutkan entri mana yang salah. Situs yang sedang online tidak berubah.
-- Organizations, Lecture notes, Photography, dan Music, beserta menunya, baru muncul setelah ada isinya. Letaknya bisa dilihat di `/?draft`.
+- Bagian yang belum ada isinya, misalnya Photography, tidak tampil dan tidak ada di menu. Letaknya bisa dilihat di `/?draft`.
+- Instruments dan Vibe coding mengambil isinya dari daftar proyek. Kategori proyek menentukan di bagian mana ia tampil.
 
 ## Mengubah isi lewat dashboard
 
@@ -39,8 +40,9 @@ Edit `src/data/content.json` langsung. Contoh catatan perkembangan, di dalam `up
 ```
 
 - Setiap entri daftar punya `id` yang unik. Jangan ubah `id` yang sudah ada, karena penggabungan perubahan bergantung padanya.
-- Tanggal: `YYYY-MM-DD` untuk catatan, `YYYY-MM` atau `YYYY` untuk periode.
+- Tanggal: `YYYY-MM-DD` untuk catatan, `YYYY-MM` atau `YYYY` untuk periode. Waktu konser boleh memakai ketiganya.
 - Foto disimpan di `public/media/` dan ditulis tanpa `public/`, misalnya `media/projects/kerr.png`. Foto yang ditaruh manual tidak dikecilkan dan data lokasinya tidak dihapus, jadi untuk foto dari kamera lebih aman lewat dashboard. `width`, `height`, dan `small` boleh kosong.
+- Rekaman layar: simpan MP4 (H.264) di `public/media/`, lalu tambahkan `"video": "media/…/nama.mp4"` pada foto yang jadi gambar awalnya. Ini belum bisa lewat dashboard.
 - Jalankan `npm run build` sebelum push. Kesalahan isi akan disebutkan satu per satu.
 
 ## Menambah kolom atau bagian baru

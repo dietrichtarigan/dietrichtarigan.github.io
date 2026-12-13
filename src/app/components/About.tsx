@@ -1,10 +1,11 @@
 import { useContent } from "../content/useContent";
 import { Formula } from "../lib/text";
+import { toPlate, useLightbox } from "./Lightbox";
 import Photo from "./Photo";
 
 export default function About() {
-  const { about, hero, site, researchInterests } = useContent();
-  const photo = about.photo[0];
+  const { about, hero, site, researchInterests, school } = useContent();
+  const { open, viewer } = useLightbox(about.photo.map((photo) => toPlate(photo, site.name)));
 
   return (
     <section id="about" className="wrap section">
@@ -22,6 +23,13 @@ export default function About() {
                   <Formula>{p}</Formula>
                 </p>
               ))}
+              {school.series.length > 0 && (
+                <p>
+                  <a href="#school" className="link inline-block py-1 font-medium">
+                    See the drawings from vocational school
+                  </a>
+                </p>
+              )}
             </div>
           </div>
 
@@ -40,13 +48,21 @@ export default function About() {
           </div>
         </div>
 
-        {photo && (
-          <Photo
-            image={photo}
-            sizes="22rem"
-            alt={photo.alt || site.name}
-            className="aspect-[4/5] w-full max-w-[22rem] object-cover lg:sticky lg:top-24"
-          />
+        {about.photo.length > 0 && (
+          <div className="grid w-full max-w-[22rem] grid-cols-2 gap-3 self-start lg:sticky lg:top-24">
+            {about.photo.map((photo, i) => (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => open(i)}
+                aria-label={`Enlarge photo ${i + 1} of ${about.photo.length}`}
+                className={`block cursor-zoom-in overflow-hidden bg-wash ${i === 0 ? "col-span-2 aspect-[4/5]" : "aspect-square"}`}
+              >
+                <Photo image={photo} sizes={i === 0 ? "22rem" : "11rem"} alt={photo.alt || site.name} className="h-full w-full object-cover" />
+              </button>
+            ))}
+            {viewer}
+          </div>
         )}
       </div>
     </section>

@@ -2,9 +2,13 @@ import Navigation from "./components/Navigation";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import ResearchProjects from "./components/ResearchProjects";
+import Instruments from "./components/Instruments";
 import Projects from "./components/Projects";
+import VibeCoding from "./components/VibeCoding";
 import Experience from "./components/Experience";
-import Skills from "./components/Certifications";
+import Skills from "./components/Skills";
+import Certificates from "./components/Certificates";
+import School from "./components/School";
 import Organizations from "./components/Organizations";
 import LectureNotes from "./components/LectureNotes";
 import Photography from "./components/Photography";
@@ -28,14 +32,18 @@ export default function App() {
       <main>
         <About />
         <ResearchProjects />
+        <Instruments />
         <Projects />
-        <section id="experience" className="wrap pb-[clamp(5rem,10vw,9rem)]">
+        <VibeCoding />
+        <section id="experience" className="wrap section">
           <h2 className="heading">Experience</h2>
           <div className="mt-14 grid gap-x-20 gap-y-16 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <Experience />
             <Skills />
           </div>
         </section>
+        <Certificates />
+        <School />
         <Organizations />
         <LectureNotes />
         <Photography />

@@ -40,9 +40,10 @@ function ConcertVideo({ item, playing, onPlay, featured }: PlayerProps<Concert> 
                 style={{ objectPosition: cover?.focus }}
               />
             )}
-            <span className="absolute bottom-4 left-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-black px-5 text-[0.9375rem] font-medium transition-colors group-hover:bg-white group-hover:text-black">
+            <span className="absolute bottom-4 left-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-black px-5 text-[0.9375rem] font-medium transition-colors group-hover:bg-white group-hover:text-black max-sm:bottom-3 max-sm:left-3 max-sm:px-3.5">
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              Play
+              {/* On a phone the word would hide part of the cover. */}
+              <span className="max-sm:hidden">Play</span>
             </span>
           </button>
         )}
