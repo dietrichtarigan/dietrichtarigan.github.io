@@ -3,6 +3,7 @@ import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import vercel from './vercel.json'
+import { contentPlugin } from './content-plugin'
 
 // `vite preview` sends the production security headers, so a change that the
 // Content-Security-Policy would block fails locally instead of after a deploy.
@@ -37,6 +38,7 @@ export default defineConfig({
   base: pagesBase,
   plugins: [
     figmaAssetResolver(),
+    contentPlugin(),
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them
     react(),

@@ -16,19 +16,19 @@ export function Formula({ children }: { children: string }): ReactNode {
   );
 }
 
-/**
- * Only lets web and mail links through. Link targets come from content.json
- * and from the admin preview, so a `javascript:` URL must never be rendered.
- */
-export function safeUrl(url: string | undefined): string | undefined {
-  if (!url) return undefined;
-  try {
-    const { protocol } = new URL(url);
-    return protocol === "https:" || protocol === "http:" || protocol === "mailto:" ? url : undefined;
-  } catch {
-    return undefined;
-  }
+/** "2026-12-12" → "Dec 12, 2026", "2023-08" → "Aug 2023", "2023" → "2023". */
+export function formatDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year) return "";
+  return new Date(Date.UTC(year, (month || 1) - 1, day || 1)).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: month ? "short" : undefined,
+    day: day ? "numeric" : undefined,
+  });
 }
 
-/** Attributes for links that leave the site. */
-export const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+export function formatPeriod(start: string, end: string): string {
+  if (!start) return formatDate(end);
+  return start === end ? formatDate(start) : `${formatDate(start)} – ${end ? formatDate(end) : "present"}`;
+}

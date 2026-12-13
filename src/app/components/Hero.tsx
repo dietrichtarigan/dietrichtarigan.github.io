@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } fr
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useContent } from "../content/useContent";
 import { useTheme } from "../hooks/useTheme";
-import { EXTERNAL, Formula, safeUrl } from "../lib/text";
+import { EXTERNAL, safeUrl } from "../lib/links";
+import { Formula } from "../lib/text";
 import { FIELD_DEFAULT, FIELD_MAX, FIELD_MIN, SpinField } from "../sim/SpinField";
 
 const COLORS = {
@@ -154,7 +155,7 @@ export default function Hero() {
           ))}
         </h1>
 
-        <div className="mt-auto pt-[34svh] md:pt-10">
+        <div className="mt-auto pt-[clamp(9rem,26svh,17rem)] md:pt-10">
           <p data-quiet className="w-fit max-w-[25rem] text-xl font-medium leading-snug tracking-[-0.01em] md:text-[1.375rem]">
             <Formula>{hero.headline}</Formula>
           </p>
@@ -175,11 +176,17 @@ export default function Hero() {
             data-quiet
             role="group"
             aria-label="Simulation controls"
-            className="pointer-events-auto mt-10 grid gap-x-10 gap-y-4 text-sm md:mt-14 md:grid-cols-[minmax(0,1fr)_15rem_auto] md:items-end"
+            className="pointer-events-auto mt-8 grid gap-x-10 gap-y-4 text-sm md:mt-10 md:grid-cols-[15rem_auto] md:items-end md:justify-between lg:mt-14 lg:grid-cols-[minmax(0,1fr)_15rem_auto]"
           >
-            <p className="max-w-[34rem] leading-relaxed text-ink-soft">
-              This background is a magnetic film, solved live on your graphics card. Each disc is a skyrmion. Click
-              to add or remove one, or sweep the pointer to push them with a current. A simplified model, for illustration.
+            <p className="max-w-[34rem] leading-relaxed text-ink-soft max-lg:order-last md:max-lg:col-span-2">
+              This background is a magnetic film, solved live on your graphics card. Each disc is a skyrmion.{" "}
+              <span className="pointer-coarse:hidden">
+                Click to add or remove one, or sweep the pointer to push them with a current.
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                Tap to add or remove one, or swipe sideways to push them with a current.
+              </span>{" "}
+              A simplified model, for illustration.
             </p>
 
             <div>

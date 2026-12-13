@@ -87,6 +87,13 @@ export class SpinField {
     this.stamp = this.compile(STAMP);
     this.display = this.compile(DISPLAY);
     gl.bindVertexArray(gl.createVertexArray());
+
+    // Some phone GPUs advertise float render targets they cannot complete.
+    this.cols = this.rows = 4;
+    this.allocate();
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    this.cols = this.rows = 0;
+    if (!complete) throw new Error("Float render targets unsupported");
   }
 
   // ---- public controls -----------------------------------------------------

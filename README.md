@@ -1,75 +1,67 @@
+# dietrichtarigan.dev
 
-# Personal Website
+Situs pribadi: React, Vite, Tailwind. Semua isinya ada di satu file, [`src/data/content.json`](src/data/content.json), dan bisa diubah dari HP lewat dashboard.
 
-Website ini dibangun dengan React + Vite dan sudah disiapkan untuk deploy otomatis ke GitHub Pages.
+## Alur data
 
-## Jalankan Lokal
+```
+dashboard (/#admin)  ─┐
+                      ├─► src/data/content.json ─► pemeriksaan saat build ─► situs
+sesi AI / edit manual ─┘        (+ public/media)
+```
 
-1. Install dependency:
-   - `npm install`
-2. Jalankan development server:
-   - `npm run dev`
-3. Build production:
-   - `npm run build`
-4. Preview hasil build:
-   - `npm run preview`
+- [`src/app/content/schema.ts`](src/app/content/schema.ts) menjelaskan setiap bagian dan kolomnya. Formulir dashboard, pemeriksaan isi, dan tipe TypeScript semuanya diturunkan dari file itu.
+- Kalau `content.json` salah (kolom wajib kosong, link bukan YouTube, foto tidak ada), build berhenti dan menyebutkan entri mana yang salah. Situs yang sedang online tidak berubah.
+- Bagian Organizations dan Music, beserta menunya, baru muncul setelah ada isinya.
 
-## Deploy ke GitHub Pages
+## Mengubah isi lewat dashboard
 
-Workflow deploy sudah tersedia di `.github/workflows/deploy.yml` dan akan otomatis jalan saat push ke branch `main`.
+1. Buka `https://dietrichtarigan.dev/#admin`.
+2. Masuk dengan token GitHub: **Settings → Developer settings → Fine-grained tokens**, pilih hanya repo ini, izin **Contents: Read and write**, dan beri masa berlaku. Token hanya dikirim ke `api.github.com` dan dilupakan saat tab ditutup.
+3. Pilih bagian, ubah atau tambah entri. Draft tersimpan otomatis di browser itu.
+4. **Pratinjau** membuka situs dengan draft Anda (`/?draft`). Orang lain tidak melihatnya.
+5. **Publikasikan** menyimpan teks dan foto dalam satu commit ke `main`, lalu situs dibangun ulang.
 
-### 1) Pastikan pengaturan repository
+Hal yang perlu diketahui:
 
-1. Buka repository di GitHub.
-2. Masuk ke **Settings** > **Pages**.
-3. Pada **Source**, pilih **GitHub Actions**.
+- **Catatan belum lengkap:** matikan "Tampilkan di situs". Entri boleh setengah jadi dan tidak ikut ke situs, tetapi setelah dipublikasikan tetap bisa dibaca di repo ini karena repo-nya publik.
+- **Foto** dikecilkan dan data lokasinya dihapus sebelum diunggah. Ketuk foto untuk memilih titik yang harus tetap terlihat saat dipotong.
+- **Proyek yang sedang dibangun:** pilih status "Sedang dibangun", lalu isi "Catatan perkembangan". Kalau tautannya ke repo GitHub publik, "Ambil dari commit GitHub" mengubah commit pilihan Anda menjadi catatan.
+- **Diubah di dua tempat:** kalau `main` sudah berubah sejak Anda mulai mengedit, perubahannya digabung. Kalau kolom yang sama berubah di kedua sisi, dashboard menanyakan versi mana yang dipakai.
 
-### 2) Push ke branch main
+## Mengubah isi lewat sesi AI atau editor
 
-Setiap push ke `main` akan:
+Edit `src/data/content.json` langsung. Contoh catatan perkembangan, di dalam `updates` milik sebuah proyek:
 
-1. Install dependency.
-2. Build project Vite.
-3. Upload artifact `dist`.
-4. Deploy ke GitHub Pages.
+```json
+{ "id": "2026-12-12-voice", "date": "2026-12-12", "text": "Voice input works offline." }
+```
 
-### 3) Cek hasil deploy
+- Setiap entri daftar punya `id` yang unik. Jangan ubah `id` yang sudah ada, karena penggabungan perubahan bergantung padanya.
+- Tanggal: `YYYY-MM-DD` untuk catatan, `YYYY-MM` atau `YYYY` untuk periode.
+- Foto disimpan di `public/media/` dan ditulis tanpa `public/`, misalnya `media/projects/kerr.png`.
+- Jalankan `npm run build` sebelum push. Kesalahan isi akan disebutkan satu per satu.
 
-1. Buka tab **Actions** dan tunggu workflow `Deploy to GitHub Pages` sukses.
-2. URL website akan muncul di environment `github-pages` pada job deploy.
+## Menambah kolom atau bagian baru
 
-## Catatan Base URL
+- Kolom baru: tambahkan di `SCHEMA`, lalu tampilkan di komponen bagiannya.
+- Bagian baru: tambahkan di `SCHEMA`, buat satu komponen, lalu pasang di `App.tsx` dan `Navigation.tsx`.
+- Naikkan `CONTENT_VERSION` hanya kalau bentuk data lama tidak bisa dibaca lagi. Dashboard mengunci publikasi sampai `main` memakai versi yang sama.
 
-Konfigurasi Vite sudah otomatis menangani base path GitHub Pages:
+Gambar dan rekaman simulasi di bagian riset skripsi masih diatur di `src/app/components/ResearchProjects.tsx`.
 
-1. Repo user/org site (contoh: `username.github.io`) akan memakai `/`.
-2. Repo project site (contoh: `my-portfolio`) akan memakai `/my-portfolio/` saat build di GitHub Actions.
-3. Kamu juga bisa override manual pakai env `VITE_BASE_PATH` bila diperlukan.
+## Perintah
 
-## Dashboard Kontrol Konten (`/#admin`)
+| Perintah | Fungsi |
+| --- | --- |
+| `npm install` | Memasang dependensi |
+| `npm run dev` | Server pengembangan |
+| `npm run check` | Pemeriksaan tipe |
+| `npm run build` | Memeriksa isi dan membangun ke `dist` |
+| `npm run preview` | Melihat hasil build dengan header keamanan yang sama seperti di Vercel |
 
-Semua teks di halaman (Hero, About, Minat Riset, Pengalaman, Skills, Coursework,
-Catatan Pribadi, Kontak, identitas situs) sekarang bersumber dari satu file:
-[`src/data/content.json`](src/data/content.json). Ada dashboard editor bawaan
-yang bisa dipakai langsung dari browser, tanpa perlu buka kode, dan tetap
-tersimpan permanen lewat commit ke GitHub — cocok dipakai dari hosting GitHub
-Pages sekalipun karena tidak butuh server sendiri.
+## Deploy
 
-### Cara pakai
+Vercel membangun situs dari `main` untuk https://dietrichtarigan.dev. Header keamanan ada di [`vercel.json`](vercel.json). Domain baru untuk gambar, video, atau iframe harus didaftarkan di `Content-Security-Policy` di file itu.
 
-1. Buka `https://<domain-situs-kamu>/admin` (atau `/#admin` — keduanya jalan; `/admin` otomatis dialihkan ke `/#admin` lewat `public/404.html`, karena GitHub Pages adalah hosting statis tanpa routing server).
-2. Login dengan **GitHub Personal Access Token**:
-   - Buat di GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**.
-   - Batasi **Repository access** hanya ke repo `dietrichtarigan.github.io` ini.
-   - Beri permission **Contents: Read and write**.
-   - Beri masa berlaku (expiration) secukupnya, lalu generate & salin tokennya.
-3. Tempel token di form login. Token hanya disimpan di `sessionStorage` browser (hilang saat tab ditutup), tidak pernah dikirim ke server lain selain `api.github.com`.
-4. Edit field yang diinginkan — perubahan langsung terlihat sebagai draft lokal (tersimpan di `localStorage`, tab pratinjau `Lihat pratinjau ↗` akan menampilkannya).
-5. Klik **Publikasikan ke GitHub** untuk commit permanen ke `src/data/content.json` di branch `main`. GitHub Actions otomatis build & deploy ulang (±1–2 menit).
-
-Bagian galeri proyek (foto/video di section Projects & Research) masih diedit
-lewat kode (`src/app/components/Projects.tsx` dan `ResearchProjects.tsx`)
-karena melibatkan berkas media, bukan teks — dashboard ini fokus untuk konten
-tekstual yang paling sering di-update.
-
-⚠️ Jangan bagikan token ke siapa pun, dan jangan login dari perangkat/browser publik yang tidak kamu percaya.
+Workflow GitHub Pages lama (`.github/workflows/deploy.yml`) masih ada dan ikut berjalan setiap push ke `main`.

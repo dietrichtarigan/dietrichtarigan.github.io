@@ -19,6 +19,7 @@ export type Plate = {
 export function useLightbox(plates: Plate[]): { open: (index: number) => void; viewer: ReactNode } {
   const [index, setIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null);
   const isOpen = index !== null;
 
   useEffect(() => {
@@ -75,6 +76,19 @@ export function useLightbox(plates: Plate[]): { open: (index: number) => void; v
         <div
           className="flex min-h-0 flex-1 items-center justify-center px-4 md:px-10"
           onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
+          onTouchStart={(e) => {
+            // Two fingers are zooming, and the video has its own gestures.
+            const single = e.touches.length === 1 && !(e.target instanceof HTMLVideoElement);
+            swipeFrom.current = single ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const from = swipeFrom.current;
+            swipeFrom.current = null;
+            if (!from || e.touches.length > 0 || (window.visualViewport?.scale ?? 1) > 1.05) return;
+            const dx = e.changedTouches[0].clientX - from.x;
+            const dy = e.changedTouches[0].clientY - from.y;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+          }}
         >
           {plate.video ? (
             <video

@@ -1,280 +1,51 @@
-import { useEffect, useState } from "react";
-import { CONTENT_PREVIEW_STORAGE_KEY, type SiteContent } from "../content/useContent";
-import { verifyToken, fetchContentFile, commitContentFile, GitHubApiError, ShaConflictError, REPO_OWNER, REPO_NAME, REPO_BRANCH, CONTENT_PATH } from "./github";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import bundled from "../../data/content.json";
+import { clearImages, readDraft, readImages, writeDraft } from "../content/draft";
+import { equal, merge, setAt, type Conflict } from "../content/merge";
+import {
+  check,
+  CONTENT_VERSION,
+  imagePaths,
+  SCHEMA,
+  SECTIONS,
+  type Field,
+  type Problem,
+  type SectionKey,
+  type SiteContent,
+} from "../content/schema";
+import { registerImages } from "../content/useContent";
+import { fieldId, Fields, FormContext } from "./Form";
+import { ConflictError, fetchPublished, getLogin, HISTORY_URL, publish } from "./github";
 
-const TOKEN_STORAGE_KEY = "site-admin-token";
+const TOKEN_KEY = "site-admin-token";
 /** Forget the token after this long without any input. Drafts are kept. */
 const IDLE_LOGOUT_MS = 15 * 60 * 1000;
+const UPLOADS = "media/uploads/";
 
-type Status = { kind: "idle" | "loading" | "error" | "success"; message?: string };
+type Published = { content: SiteContent; sha: string };
+type Notice = { tone: "info" | "error"; text: string; link?: string };
 
-function Field({ label, value, onChange, textarea, secret }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean; secret?: boolean }) {
-  return (
-    <label className="block mb-4">
-      <div className="text-sm text-gray-600 mb-1">{label}</div>
-      {textarea ? (
-        <textarea
-          className="w-full border border-gray-300 rounded-md p-2 text-sm"
-          rows={4}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <input
-          type={secret ? "password" : "text"}
-          autoComplete={secret ? "off" : undefined}
-          spellCheck={secret ? false : undefined}
-          className="w-full border border-gray-300 rounded-md p-2 text-sm"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </label>
-  );
-}
-
-function ListEditor<T extends Record<string, string>>({
-  title,
-  items,
-  fields,
-  onChange,
-  emptyItem,
-}: {
-  title: string;
-  items: T[];
-  fields: { key: keyof T; label: string; textarea?: boolean }[];
-  onChange: (items: T[]) => void;
-  emptyItem: T;
-}) {
-  const update = (index: number, key: keyof T, value: string) => {
-    const next = [...items];
-    next[index] = { ...next[index], [key]: value };
-    onChange(next);
-  };
-  const remove = (index: number) => onChange(items.filter((_, i) => i !== index));
-  const add = () => onChange([...items, { ...emptyItem }]);
-  const move = (index: number, dir: -1 | 1) => {
-    const target = index + dir;
-    if (target < 0 || target >= items.length) return;
-    const next = [...items];
-    [next[index], next[target]] = [next[target], next[index]];
-    onChange(next);
-  };
-
-  return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-lg text-gray-900">{title}</h3>
-        <button onClick={add} className="text-sm text-[#1e3a8a] hover:underline">+ Tambah</button>
-      </div>
-      <div className="space-y-4">
-        {items.map((item, i) => (
-          <div key={i} className="border border-gray-200 rounded-md p-4 bg-gray-50">
-            <div className="flex justify-end gap-3 mb-2">
-              <button
-                onClick={() => move(i, -1)}
-                disabled={i === 0}
-                className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:hover:text-gray-500"
-                aria-label="Pindah ke atas"
-              >
-                ↑ Naik
-              </button>
-              <button
-                onClick={() => move(i, 1)}
-                disabled={i === items.length - 1}
-                className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:hover:text-gray-500"
-                aria-label="Pindah ke bawah"
-              >
-                ↓ Turun
-              </button>
-            </div>
-            {fields.map((f) => (
-              <Field
-                key={String(f.key)}
-                label={f.label}
-                textarea={f.textarea}
-                value={item[f.key] ?? ""}
-                onChange={(v) => update(i, f.key, v)}
-              />
-            ))}
-            <button onClick={() => remove(i)} className="text-sm text-red-600 hover:underline">Hapus</button>
-          </div>
-        ))}
-        {items.length === 0 && <div className="text-sm text-gray-500">Belum ada item.</div>}
-      </div>
-    </div>
-  );
-}
-
-type ProjectItem = {
-  title: string;
-  description: string;
-  tags: string[];
-  links: { label: string; url: string }[];
-  imageKey?: string;
-  imageKeys?: string[];
-};
-
-/**
- * Editor for Projects/Research project cards. Title, description, tags and
- * links are editable; the photo(s) attached to each card are not — they're
- * bundled image files in the repo, referenced by key, so swapping them
- * means replacing a file in src/imports and is still a code change.
- */
-function ProjectListEditor({
-  title,
-  items,
-  onChange,
-}: {
-  title: string;
-  items: ProjectItem[];
-  onChange: (items: ProjectItem[]) => void;
-}) {
-  const update = (index: number, patch: Partial<ProjectItem>) => {
-    const next = [...items];
-    next[index] = { ...next[index], ...patch };
-    onChange(next);
-  };
-  const remove = (index: number) => onChange(items.filter((_, i) => i !== index));
-  const add = () => onChange([...items, { title: "", description: "", tags: [], links: [] }]);
-  const move = (index: number, dir: -1 | 1) => {
-    const target = index + dir;
-    if (target < 0 || target >= items.length) return;
-    const next = [...items];
-    [next[index], next[target]] = [next[target], next[index]];
-    onChange(next);
-  };
-
-  const linksToText = (links: ProjectItem["links"]) => links.map((l) => `${l.label} | ${l.url}`).join("\n");
-  const textToLinks = (text: string): ProjectItem["links"] =>
-    text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const [label, url] = line.split("|").map((s) => s.trim());
-        return { label: label || "Link", url: url || "" };
-      });
-
-  const imageLabel = (item: ProjectItem) =>
-    item.imageKey ? item.imageKey : item.imageKeys?.length ? item.imageKeys.join(", ") : "(tidak ada foto)";
-
-  return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-lg text-gray-900">{title}</h3>
-        <button onClick={add} className="text-sm text-[#1e3a8a] hover:underline">+ Tambah</button>
-      </div>
-      <div className="space-y-4">
-        {items.map((item, i) => (
-          <div key={i} className="border border-gray-200 rounded-md p-4 bg-gray-50">
-            <div className="flex items-center justify-between mb-2">
-              <div className="text-xs text-gray-500">Foto: {imageLabel(item)} (ganti lewat kode)</div>
-              <div className="flex gap-3">
-                <button onClick={() => move(i, -1)} disabled={i === 0} className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30">↑ Naik</button>
-                <button onClick={() => move(i, 1)} disabled={i === items.length - 1} className="text-xs text-gray-500 hover:text-gray-900 disabled:opacity-30">↓ Turun</button>
-              </div>
-            </div>
-            <Field label="Judul" value={item.title} onChange={(v) => update(i, { title: v })} />
-            <Field label="Deskripsi" textarea value={item.description} onChange={(v) => update(i, { description: v })} />
-            <Field
-              label="Tags (pisahkan dengan koma)"
-              value={item.tags.join(", ")}
-              onChange={(v) => update(i, { tags: v.split(",").map((t) => t.trim()).filter(Boolean) })}
-            />
-            <Field
-              label={'Links (satu per baris, format: Label | https://url)'}
-              textarea
-              value={linksToText(item.links)}
-              onChange={(v) => update(i, { links: textToLinks(v) })}
-            />
-            <button onClick={() => remove(i)} className="text-sm text-red-600 hover:underline">Hapus</button>
-          </div>
-        ))}
-        {items.length === 0 && <div className="text-sm text-gray-500">Belum ada item.</div>}
-      </div>
-    </div>
-  );
-}
-
-function readDraft(): Partial<SiteContent> {
-  try {
-    return JSON.parse(localStorage.getItem(CONTENT_PREVIEW_STORAGE_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-}
-
-/** Recursively counts fields whose values differ between two content trees. */
-function countChanges(a: unknown, b: unknown): number {
-  if (a === b) return 0;
-  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return 1;
-  const keys = new Set([...Object.keys(a as object), ...Object.keys(b as object)]);
-  let total = 0;
-  keys.forEach((k) => {
-    total += countChanges((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]);
-  });
-  return total;
-}
+const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Terjadi kesalahan.");
 
 export default function AdminApp() {
-  const [token, setToken] = useState<string>(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) ?? "");
-  const [tokenInput, setTokenInput] = useState("");
-  const [login, setLogin] = useState<string | null>(null);
-  const [content, setContent] = useState<SiteContent | null>(null);
-  const [publishedContent, setPublishedContent] = useState<SiteContent | null>(null);
-  const [sha, setSha] = useState<string>("");
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) ?? "");
+  const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    if (!token) return;
-    setStatus({ kind: "loading", message: "Memuat konten dari GitHub…" });
-    verifyToken(token)
-      .then((u) => setLogin(u.login))
-      .then(() => fetchContentFile(token))
-      .then(({ content, sha }) => {
-        // Pick an unpublished draft back up instead of hiding it behind the
-        // published version, where the next edit would overwrite it.
-        const draft = readDraft();
-        setContent({ ...(content as SiteContent), ...draft });
-        setPublishedContent(content as SiteContent);
-        setSha(sha);
-        setStatus(
-          countChanges(content, { ...(content as SiteContent), ...draft }) > 0
-            ? { kind: "success", message: "Draft lokal yang belum dipublikasikan dimuat kembali. Periksa dulu sebelum publish, atau batalkan draft di bagian bawah." }
-            : { kind: "idle" }
-        );
-      })
-      .catch((e) => {
-        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-        setToken("");
-        setStatus({ kind: "error", message: e instanceof GitHubApiError ? e.message : "Terjadi kesalahan." });
-      });
-  }, [token]);
-
-  const handleLogin = () => {
-    if (!tokenInput.trim()) return;
-    sessionStorage.setItem(TOKEN_STORAGE_KEY, tokenInput.trim());
-    setToken(tokenInput.trim());
-    setTokenInput("");
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  const logout = useCallback((reason = "") => {
+    sessionStorage.removeItem(TOKEN_KEY);
     setToken("");
-    setLogin(null);
-    setContent(null);
-  };
+    setNotice(reason);
+  }, []);
 
   useEffect(() => {
     if (!token) return;
     let timer = 0;
     const restart = () => {
       clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        handleLogout();
-        setStatus({ kind: "error", message: "Anda keluar otomatis karena 15 menit tanpa aktivitas. Draft tetap tersimpan di browser ini." });
-      }, IDLE_LOGOUT_MS);
+      timer = window.setTimeout(
+        () => logout("Anda keluar otomatis setelah 15 menit tanpa aktivitas. Draft tetap tersimpan di browser ini."),
+        IDLE_LOGOUT_MS
+      );
     };
     const events = ["pointerdown", "keydown", "scroll"] as const;
     events.forEach((e) => window.addEventListener(e, restart, { passive: true }));
@@ -283,298 +54,375 @@ export default function AdminApp() {
       clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, restart));
     };
+  }, [token, logout]);
+
+  if (token) return <Editor token={token} onLogout={logout} />;
+  return (
+    <Login
+      notice={notice}
+      onLogin={(value) => {
+        sessionStorage.setItem(TOKEN_KEY, value);
+        setNotice("");
+        setToken(value);
+      }}
+    />
+  );
+}
+
+function Login({ notice, onLogin }: { notice: string; onLogin: (token: string) => void }) {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const token = String(new FormData(e.currentTarget).get("token")).trim();
+    if (token) onLogin(token);
+  };
+  return (
+    <main className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col justify-center px-5 py-12">
+      <h1 className="text-3xl tracking-[-0.03em]">Dashboard situs</h1>
+      <p className="mt-3 leading-relaxed text-ink-soft">
+        Masuk dengan fine-grained token GitHub yang hanya punya izin Contents: Read and write untuk repo situs ini.
+      </p>
+      <form onSubmit={submit} className="mt-8">
+        {/* Lets a password manager file the token under a recognisable name. */}
+        <input type="text" name="username" autoComplete="username" value="token-dashboard-situs" readOnly hidden />
+        <label htmlFor="token" className="mb-1.5 block text-sm font-semibold">
+          Token GitHub
+        </label>
+        <input
+          id="token"
+          name="token"
+          type="password"
+          autoComplete="current-password"
+          spellCheck={false}
+          className="w-full rounded-md border border-line bg-paper px-3 py-2.5 text-base"
+        />
+        <button type="submit" className="button mt-4 w-full">
+          Masuk
+        </button>
+      </form>
+      {notice && (
+        <p role="alert" className="mt-4 text-sm font-medium text-[var(--alert)]">
+          {notice}
+        </p>
+      )}
+      <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+        Token hanya dikirim ke api.github.com dan dilupakan saat tab ditutup.
+      </p>
+    </main>
+  );
+}
+
+function Editor({ token, onLogout }: { token: string; onLogout: (reason?: string) => void }) {
+  const [login, setLogin] = useState("");
+  const [published, setPublished] = useState<Published | null>(null);
+  const [content, setContent] = useState<SiteContent | null>(null);
+  const [conflicts, setConflicts] = useState<Conflict[]>([]);
+  /** False when the site on GitHub is not yet the version this dashboard writes. */
+  const [compatible, setCompatible] = useState(true);
+  const [section, setSection] = useState<SectionKey>("projects");
+  const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  /** Loads the published version and puts any unfinished draft back on top. */
+  const load = useCallback(async () => {
+    const remote = await fetchPublished(token);
+    const matches = (remote.raw as { version?: number }).version === CONTENT_VERSION;
+    const next: Published = { content: check(matches ? remote.raw : bundled).content, sha: remote.sha };
+    registerImages(await readImages().catch(() => new Map()));
+
+    const draft = readDraft();
+    let current = next.content;
+    let clashes: Conflict[] = [];
+    if (draft) {
+      const mine = check(draft.content).content;
+      if (draft.sha === next.sha) current = mine;
+      else ({ merged: current, conflicts: clashes } = merge(check(draft.base).content, mine, next.content));
+      // While choices are open the stored draft keeps its old base, so that
+      // reloading the page asks again instead of silently settling them.
+      if (clashes.length === 0) writeDraft({ content: current, base: next.content, sha: next.sha });
+    }
+    setCompatible(matches);
+    setPublished(next);
+    setContent(current);
+    setConflicts(clashes);
+    return Boolean(draft);
   }, [token]);
 
-  const savePreview = (next: SiteContent) => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const name = await getLogin(token);
+        const hadDraft = await load();
+        if (cancelled) return;
+        setLogin(name);
+        if (hadDraft) setNotice({ tone: "info", text: "Draft Anda yang belum dipublikasikan dimuat kembali." });
+      } catch (e) {
+        if (!cancelled) onLogout(messageOf(e));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, load, onLogout]);
+
+  const problems = useMemo(() => (content ? check(content).problems : []), [content]);
+  const problemMap = useMemo(() => new Map(problems.map((p) => [p.path.join("/"), p.message])), [problems]);
+  const setOpen = useCallback((id: string, open: boolean) => {
+    setOpenItems((before) => {
+      const next = new Set(before);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+  const context = useMemo(
+    () => ({ token, problems: problemMap, openItems, setOpen }),
+    [token, problemMap, openItems, setOpen]
+  );
+
+  if (!content || !published) {
+    return <p className="flex min-h-[100svh] items-center justify-center text-ink-soft">Memuat konten dari GitHub…</p>;
+  }
+
+  const changed = SECTIONS.filter((key) => !equal(content[key], published.content[key]));
+  const spec: Field = SCHEMA[section];
+
+  const edit = (next: SiteContent, open: Conflict[] = conflicts) => {
     setContent(next);
-    try {
-      localStorage.setItem(CONTENT_PREVIEW_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore quota errors — preview is best-effort only
+    if (open.length > 0) return;
+    const draft = equal(next, published.content) ? null : { content: next, base: published.content, sha: published.sha };
+    if (!writeDraft(draft)) {
+      setNotice({ tone: "error", text: "Browser menolak menyimpan draft. Publikasikan sebelum menutup tab ini." });
     }
   };
 
-  const clearPreview = () => {
-    localStorage.removeItem(CONTENT_PREVIEW_STORAGE_KEY);
-    setStatus({ kind: "success", message: "Draft lokal dihapus. Halaman utama kembali ke versi terpublish." });
+  const settle = (conflict: Conflict, takeTheirs: boolean) => {
+    const rest = conflicts.filter((c) => c !== conflict);
+    setConflicts(rest);
+    edit(takeTheirs ? setAt(content, conflict.path, conflict.theirs) : content, rest);
   };
 
-  const changeCount = content && publishedContent ? countChanges(publishedContent, content) : 0;
+  const goTo = ({ path }: Problem) => {
+    if (path[0] in SCHEMA) setSection(path[0] as SectionKey);
+    path.forEach((part) => setOpen(part, true));
+    // Wait for the entry to unfold before looking for its field.
+    setTimeout(() => {
+      const target = document.getElementById(fieldId(path));
+      target?.scrollIntoView({ block: "center" });
+      target?.focus({ preventScroll: true });
+    }, 50);
+  };
 
-  const publish = async () => {
-    if (!content) return;
-    setStatus({ kind: "loading", message: "Menyimpan ke GitHub…" });
+  const discard = async () => {
+    if (!window.confirm("Buang semua perubahan yang belum dipublikasikan?")) return;
+    writeDraft(null);
+    await clearImages().catch(() => {});
+    setContent(published.content);
+    setConflicts([]);
+    setNotice(null);
+  };
+
+  const send = async () => {
+    if (problems.length > 0) return goTo(problems[0]);
+    setBusy(true);
+    setNotice({ tone: "info", text: "Mengirim ke GitHub…" });
     try {
-      // The PUT response already carries the new file's sha, so we use it
-      // directly instead of doing a second GET — that second round-trip
-      // used to be a failure point: if it errored after the commit had
-      // already succeeded, the UI was left pointing at a stale sha and
-      // every retry would fail with a sha-mismatch error.
-      const { sha: newSha } = await commitContentFile(token, content, sha, "Update site content via admin dashboard");
-      setSha(newSha);
-      setPublishedContent(content);
-      localStorage.removeItem(CONTENT_PREVIEW_STORAGE_KEY);
-      setStatus({ kind: "success", message: "Tersimpan! GitHub Actions sedang build & deploy ulang situs (biasanya 1-2 menit)." });
+      const final = { ...check(content).content, updated: new Date().toLocaleDateString("en-CA") };
+      const used = new Set(imagePaths(final));
+      const before = new Set(imagePaths(published.content));
+      const stored = await readImages().catch(() => new Map<string, string>());
+      const images = new Map([...stored].filter(([path]) => used.has(path) && !before.has(path)));
+      if ([...used].some((path) => path.startsWith(UPLOADS) && !before.has(path) && !images.has(path))) {
+        throw new Error("Ada foto baru yang hilang dari penyimpanan browser. Hapus lalu tambahkan lagi fotonya.");
+      }
+
+      const result = await publish(token, {
+        content: final,
+        basedOn: published.sha,
+        images,
+        removed: [...before].filter((path) => path.startsWith(UPLOADS) && !used.has(path)),
+        message: `Update content: ${changed.join(", ")}`,
+      });
+      setPublished({ content: final, sha: result.sha });
+      setContent(final);
+      writeDraft(null);
+      await clearImages().catch(() => {});
+      setNotice({ tone: "info", text: "Terkirim. Situs diperbarui dalam satu sampai dua menit.", link: result.url });
     } catch (e) {
-      if (e instanceof ShaConflictError) {
-        // Our local sha is stale (most often: this exact publish already
-        // went through once before and we just didn't hear back). Refetch
-        // the current sha from GitHub — keeping the user's edits intact —
-        // so the next click can succeed instead of failing forever.
+      if (e instanceof ConflictError) {
         try {
-          const fresh = await fetchContentFile(token);
-          setSha(fresh.sha);
-          setStatus({
-            kind: "error",
-            message: "Versi di GitHub sudah berubah sejak dashboard dimuat (kemungkinan publish sebelumnya sempat berhasil). Draft kamu aman — klik \"Publikasikan ke GitHub\" sekali lagi untuk menyimpan.",
+          await load();
+          setNotice({
+            tone: "info",
+            text: "Konten di GitHub berubah sejak Anda mulai mengedit. Kedua versi sudah digabung. Periksa, lalu publikasikan lagi.",
           });
-        } catch {
-          setStatus({ kind: "error", message: "Gagal menyimpan dan gagal memuat ulang versi terbaru. Coba muat ulang halaman." });
+        } catch (again) {
+          setNotice({ tone: "error", text: `${messageOf(again)} Draft Anda aman.` });
         }
       } else {
-        setStatus({ kind: "error", message: e instanceof GitHubApiError ? e.message : "Gagal menyimpan." });
+        setNotice({ tone: "error", text: `${messageOf(e)} Draft Anda aman.` });
       }
+    } finally {
+      setBusy(false);
+      window.scrollTo({ top: 0 });
     }
   };
 
-  if (!token) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
-        <div className="max-w-md w-full bg-white border border-gray-200 rounded-lg p-8">
-          <h1 className="text-xl text-gray-900 mb-2">Dashboard Kontrol Situs</h1>
-          <p className="text-sm text-gray-600 mb-6">
-            Masuk dengan GitHub Personal Access Token (fine-grained, scope <code>Contents: Read & Write</code>
-            khusus repo ini) untuk mengedit konten dan mempublikasikannya langsung ke GitHub Pages.
-          </p>
-          <Field label="GitHub Token" secret value={tokenInput} onChange={setTokenInput} />
-          <button
-            onClick={handleLogin}
-            className="w-full px-4 py-2 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] transition-colors mb-3"
-          >
-            Masuk
-          </button>
-          {status.kind === "error" && <p className="text-sm text-red-600">{status.message}</p>}
-          <p className="text-xs text-gray-500 mt-4">
-            Token disimpan hanya di browser ini (sessionStorage) dan hilang saat tab ditutup. Jangan pakai
-            perangkat/browser yang tidak anda percaya.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!content) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-gray-600">
-        {status.message ?? "Memuat…"}
-      </div>
-    );
-  }
+  const labelOf = (key: SectionKey) => `${SCHEMA[key].label}${changed.includes(key) ? " (diubah)" : ""}`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="sticky top-0 bg-white border-b border-gray-200 z-10">
-        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-lg text-gray-900">Dashboard Kontrol Situs</h1>
-            <div className="text-xs text-gray-500">Masuk sebagai {login}</div>
-          </div>
-          <div className="flex gap-3 items-center">
-            <a href="./" target="_blank" rel="noopener noreferrer" className="text-sm text-[#1e3a8a] hover:underline">
-              Lihat pratinjau ↗
+    <FormContext.Provider value={context}>
+      <header className="sticky top-0 z-20 border-b border-line bg-paper">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5">
+          <h1 className="truncate font-semibold tracking-[-0.01em]">Dashboard</h1>
+          <div className="-mr-3 flex flex-shrink-0 items-center">
+            <a href={HISTORY_URL} target="_blank" rel="noopener noreferrer" className="button-text">
+              Riwayat
             </a>
-            <a
-              href={`https://github.com/${REPO_OWNER}/${REPO_NAME}/commits/${REPO_BRANCH}/${CONTENT_PATH}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-[#1e3a8a] hover:underline"
-            >
-              Riwayat perubahan ↗
-            </a>
-            <button onClick={handleLogout} className="text-sm text-gray-600 hover:underline">Keluar</button>
+            <button type="button" className="button-text" onClick={() => onLogout()} title={`Masuk sebagai ${login}`}>
+              Keluar
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-10">
-        {status.kind !== "idle" && (
-          <div
-            className={`mb-6 p-3 rounded-md text-sm ${
-              status.kind === "error" ? "bg-red-50 text-red-700" : status.kind === "success" ? "bg-green-50 text-green-700" : "bg-blue-50 text-blue-700"
-            }`}
-          >
-            {status.message}
+      <div className="mx-auto grid max-w-5xl gap-x-14 px-5 pb-36 pt-6 md:grid-cols-[13rem_minmax(0,1fr)] md:pt-10">
+        <nav aria-label="Bagian situs">
+          <label className="block md:hidden">
+            <span className="mb-1.5 block text-sm font-semibold">Bagian</span>
+            <select
+              className="w-full rounded-md border border-line bg-paper px-3 py-2.5 text-base"
+              value={section}
+              onChange={(e) => setSection(e.target.value as SectionKey)}
+            >
+              {SECTIONS.map((key) => (
+                <option key={key} value={key}>
+                  {labelOf(key)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ul className="sticky top-24 hidden md:block">
+            {SECTIONS.map((key) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  aria-current={key === section ? "page" : undefined}
+                  onClick={() => {
+                    setSection(key);
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                  }}
+                  className={`w-full py-1.5 text-left underline-offset-[0.3em] hover:text-ink ${
+                    key === section ? "font-semibold underline" : "text-ink-soft"
+                  }`}
+                >
+                  {labelOf(key)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <main className="mt-8 min-w-0 md:mt-0">
+          {!compatible && (
+            <p className="mb-8 border-l-2 border-[var(--alert)] pl-4 leading-relaxed">
+              Situs di branch main masih memakai versi lama, jadi publikasi dikunci supaya situs tidak rusak. Anda tetap bisa
+              mencoba mengedit dan melihat pratinjaunya.
+            </p>
+          )}
+          {notice && (
+            <p
+              role={notice.tone === "error" ? "alert" : "status"}
+              className={`mb-8 border-l-2 pl-4 leading-relaxed ${notice.tone === "error" ? "border-[var(--alert)]" : "border-ink"}`}
+            >
+              {notice.text}{" "}
+              {notice.link && (
+                <a href={notice.link} target="_blank" rel="noopener noreferrer" className="link">
+                  Lihat perubahannya
+                </a>
+              )}
+            </p>
+          )}
+          {conflicts.length > 0 && (
+            <section className="mb-10 border-l-2 border-[var(--alert)] pl-4">
+              <h2 className="font-semibold">Diubah di dua tempat</h2>
+              <p className="mt-1 text-ink-soft">Pilih versi yang dipakai. Publikasi menunggu sampai semuanya dipilih.</p>
+              {conflicts.map((conflict) => (
+                <div key={conflict.path.join("/")} className="mt-4">
+                  <p className="text-sm font-semibold">{SCHEMA[conflict.path[0] as SectionKey]?.label ?? conflict.path[0]}</p>
+                  <p className="mt-1 line-clamp-4 whitespace-pre-line break-words">
+                    Di GitHub:{" "}
+                    {typeof conflict.theirs === "string" ? conflict.theirs || "(kosong)" : JSON.stringify(conflict.theirs)}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" className="button button-quiet" onClick={() => settle(conflict, false)}>
+                      Pakai versi saya
+                    </button>
+                    <button type="button" className="button button-quiet" onClick={() => settle(conflict, true)}>
+                      Pakai versi GitHub
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <h2 className="text-3xl tracking-[-0.03em]">{spec.label}</h2>
+          {spec.hint && <p className="mt-2 max-w-[36rem] leading-relaxed text-ink-soft">{spec.hint}</p>}
+          <div key={section} className="mt-8 space-y-7">
+            {spec.kind === "group" ? (
+              <Fields
+                shape={spec.fields}
+                value={content[section] as Record<string, unknown>}
+                path={[section]}
+                onChange={(next) => edit({ ...content, [section]: next })}
+              />
+            ) : (
+              <Fields
+                shape={{ [section]: { ...spec, hint: undefined } }}
+                value={content}
+                path={[]}
+                onChange={(next) => edit(next as SiteContent)}
+              />
+            )}
           </div>
-        )}
+        </main>
+      </div>
 
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">Identitas Situs</h2>
-          <Field label="Nama" value={content.site.name} onChange={(v) => savePreview({ ...content, site: { ...content.site, name: v } })} />
-          <Field label="Tagline" value={content.site.tagline} onChange={(v) => savePreview({ ...content, site: { ...content.site, tagline: v } })} />
-          <Field label="Email" value={content.site.email} onChange={(v) => savePreview({ ...content, site: { ...content.site, email: v } })} />
-          <Field label="Keterangan footer" value={content.site.footerUpdated} onChange={(v) => savePreview({ ...content, site: { ...content.site, footerUpdated: v } })} />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">Hero</h2>
-          <Field label="Headline" textarea value={content.hero.headline} onChange={(v) => savePreview({ ...content, hero: { ...content.hero, headline: v } })} />
-          <Field label="Deskripsi" textarea value={content.hero.body} onChange={(v) => savePreview({ ...content, hero: { ...content.hero, body: v } })} />
-          <Field label="Link CV" value={content.hero.cvUrl} onChange={(v) => savePreview({ ...content, hero: { ...content.hero, cvUrl: v } })} />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">About</h2>
-          <Field label="Judul" value={content.about.heading} onChange={(v) => savePreview({ ...content, about: { ...content.about, heading: v } })} />
-          <Field
-            label="Paragraf kiri (pisahkan tiap paragraf dengan baris kosong)"
-            textarea
-            value={content.about.paragraphsLeft.join("\n\n")}
-            onChange={(v) => savePreview({ ...content, about: { ...content.about, paragraphsLeft: v.split(/\n\s*\n/).filter(Boolean) } })}
-          />
-          <Field
-            label="Paragraf kanan"
-            textarea
-            value={content.about.paragraphsRight.join("\n\n")}
-            onChange={(v) => savePreview({ ...content, about: { ...content.about, paragraphsRight: v.split(/\n\s*\n/).filter(Boolean) } })}
-          />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <ListEditor
-            title="Minat Riset"
-            items={content.researchInterests}
-            emptyItem={{ title: "", description: "" }}
-            fields={[
-              { key: "title", label: "Judul" },
-              { key: "description", label: "Deskripsi", textarea: true },
-            ]}
-            onChange={(items) => savePreview({ ...content, researchInterests: items })}
-          />
-
-          <ListEditor
-            title="Pengalaman"
-            items={content.experience}
-            emptyItem={{ title: "", organization: "", description: "" }}
-            fields={[
-              { key: "title", label: "Peran" },
-              { key: "organization", label: "Organisasi" },
-              { key: "description", label: "Deskripsi", textarea: true },
-            ]}
-            onChange={(items) => savePreview({ ...content, experience: items })}
-          />
-
-          <ListEditor
-            title="Coursework / Sertifikasi"
-            items={content.coursework}
-            emptyItem={{ title: "", issuer: "", link: "" }}
-            fields={[
-              { key: "title", label: "Judul" },
-              { key: "issuer", label: "Penyelenggara" },
-              { key: "link", label: "Link" },
-            ]}
-            onChange={(items) => savePreview({ ...content, coursework: items })}
-          />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">Riset Skripsi (Research)</h2>
-          <Field label="Label badge" value={content.researchThesis.badge} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, badge: v } })} />
-          <Field label="Judul" value={content.researchThesis.title} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, title: v } })} />
-          <Field label="Pengantar" textarea value={content.researchThesis.intro} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, intro: v } })} />
-          <Field
-            label="Tags (pisahkan dengan koma)"
-            value={content.researchThesis.tags.join(", ")}
-            onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, tags: v.split(",").map((t) => t.trim()).filter(Boolean) } })}
-          />
-          <Field label="Pembimbing" value={content.researchThesis.supervisors} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, supervisors: v } })} />
-          <Field label="Pengantar benchmark" textarea value={content.researchThesis.benchmarkIntro} onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, benchmarkIntro: v } })} />
-          <Field
-            label="Status & tantangan (satu per baris)"
-            textarea
-            value={content.researchThesis.statusChallenges.join("\n")}
-            onChange={(v) => savePreview({ ...content, researchThesis: { ...content.researchThesis, statusChallenges: v.split("\n").map((s) => s.trim()).filter(Boolean) } })}
-          />
-          <p className="text-xs text-gray-500">
-            Galeri foto/video simulasi di section ini masih diedit lewat kode (banyak berkas media besar).
-          </p>
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-1">Projects</h2>
-          <p className="text-xs text-gray-500 mb-4">
-            Foto tiap proyek masih diedit lewat kode (file media di repo). Judul, deskripsi, tags, dan link bisa diedit di sini.
-          </p>
-          <ProjectListEditor
-            title="Instrumentation & Software"
-            items={content.projects.instrumentation}
-            onChange={(items) => savePreview({ ...content, projects: { ...content.projects, instrumentation: items } })}
-          />
-          <ProjectListEditor
-            title="Academic Projects"
-            items={content.projects.academic}
-            onChange={(items) => savePreview({ ...content, projects: { ...content.projects, academic: items } })}
-          />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">Catatan Pribadi</h2>
-          <Field label="Judul" value={content.personalNote.heading} onChange={(v) => savePreview({ ...content, personalNote: { ...content.personalNote, heading: v } })} />
-          <Field
-            label="Paragraf (pisahkan dengan baris kosong)"
-            textarea
-            value={content.personalNote.paragraphs.join("\n\n")}
-            onChange={(v) => savePreview({ ...content, personalNote: { ...content.personalNote, paragraphs: v.split(/\n\s*\n/).filter(Boolean) } })}
-          />
-          <Field label="Penutup" value={content.personalNote.closing} onChange={(v) => savePreview({ ...content, personalNote: { ...content.personalNote, closing: v } })} />
-        </section>
-
-        <section className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-          <h2 className="text-lg text-gray-900 mb-4">Kontak</h2>
-          <Field label="Judul" value={content.contact.heading} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, heading: v } })} />
-          <Field label="Deskripsi" textarea value={content.contact.body} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, body: v } })} />
-          <Field label="Email" value={content.contact.email} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, email: v } })} />
-          <Field label="GitHub username" value={content.contact.github} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, github: v } })} />
-          <Field label="LinkedIn (slug URL)" value={content.contact.linkedin} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, linkedin: v } })} />
-          <Field label="LinkedIn (tampilan)" value={content.contact.linkedinDisplay} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, linkedinDisplay: v } })} />
-          <Field label="Lokasi" value={content.contact.location} onChange={(v) => savePreview({ ...content, contact: { ...content.contact, location: v } })} />
-        </section>
-
-        {changeCount > 0 && (
-          <div className="mb-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-4 py-2">
-            {changeCount} field berubah dari versi terpublish di GitHub, belum dipublikasikan.
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2.5">
+          <div className="flex items-center text-sm">
+            {changed.length === 0 ? (
+              <p className="text-ink-soft">Tidak ada perubahan</p>
+            ) : problems.length > 0 ? (
+              <button type="button" className="button-text -ml-3 !text-[var(--alert)]" onClick={() => goTo(problems[0])}>
+                {problems.length} perlu dilengkapi
+              </button>
+            ) : (
+              <p>{changed.length} bagian berubah</p>
+            )}
+            {changed.length > 0 && (
+              <button type="button" className="button-text" onClick={discard}>
+                Buang
+              </button>
+            )}
           </div>
-        )}
-
-        <div className="flex gap-3 sticky bottom-6">
-          <button
-            onClick={publish}
-            disabled={changeCount === 0}
-            className="px-6 py-3 bg-[#1e3a8a] text-white rounded-md hover:bg-[#1e40af] disabled:opacity-40 disabled:hover:bg-[#1e3a8a] transition-colors shadow-lg"
-          >
-            Publikasikan ke GitHub{changeCount > 0 ? ` (${changeCount})` : ""}
-          </button>
-          <button
-            onClick={clearPreview}
-            className="px-6 py-3 border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-          >
-            Batalkan draft lokal
-          </button>
-          <button
-            onClick={() => publishedContent && setContent(publishedContent)}
-            className="px-6 py-3 border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-          >
-            Reset ke versi terpublish
-          </button>
+          <div className="flex gap-2">
+            <a href="/?draft" target="site-preview" className="button button-quiet">
+              Pratinjau
+            </a>
+            <button
+              type="button"
+              className="button"
+              onClick={send}
+              disabled={busy || !compatible || changed.length === 0 || conflicts.length > 0}
+            >
+              Publikasikan
+            </button>
+          </div>
         </div>
-
-        <p className="text-xs text-gray-500 mt-4">
-          Perubahan di atas otomatis tersimpan sebagai draft lokal di browser ini dan langsung terlihat di
-          tab pratinjau. Klik "Publikasikan ke GitHub" untuk commit permanen — GitHub Actions akan build &
-          deploy ulang otomatis. Foto/video (di Projects &amp; Research) masih diganti lewat kode karena
-          berupa berkas media, bukan teks — kalau salah edit dan sudah publish, cek "Riwayat perubahan" di
-          atas untuk melihat atau membalikkan versi sebelumnya lewat GitHub.
-        </p>
-      </main>
-    </div>
+      </div>
+    </FormContext.Provider>
   );
 }

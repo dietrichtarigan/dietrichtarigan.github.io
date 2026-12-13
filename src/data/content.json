@@ -1,9 +1,8 @@
 {
+  "version": 2,
+  "updated": "2026-06-16",
   "site": {
-    "name": "Dietrich Pepalem Tarigan",
-    "tagline": "Personal Website",
-    "email": "tarigandietrich@gmail.com",
-    "footerUpdated": "Updated June 16, 2026"
+    "name": "Dietrich Pepalem Tarigan"
   },
   "hero": {
     "headline": "Physics undergraduate working on skyrmion physics in van der Waals magnets.",
@@ -12,55 +11,314 @@
   },
   "about": {
     "heading": "A path that became clearer over time",
-    "paragraphsLeft": [
+    "paragraphs": [
       "My path into physics did not begin in a perfectly straight line. I spent a lot of time around control systems, electronics, programming, and technical student projects before I understood more clearly what kind of work I wanted to grow into.",
-      "During my research internship at BRIN, I worked with magnetic and electronic measurement workflows — magneto-optical Kerr microscopy, Keithley-based I–V characterization, and Helmholtz coil field control — and that experience changed something for me."
-    ],
-    "paragraphsRight": [
+      "During my research internship at BRIN, I worked with magnetic and electronic measurement workflows — magneto-optical Kerr microscopy, Keithley-based I–V characterization, and Helmholtz coil field control — and that experience changed something for me.",
       "It was the first time I felt that building systems and doing physics could meet in the same place. Since then, I have been trying to move more seriously toward quantum devices, low-dimensional systems, and experimental research."
+    ],
+    "photo": [
+      {
+        "src": "media/profile.jpg",
+        "alt": "Dietrich Pepalem Tarigan in front of a river and bridge on an overcast day",
+        "focus": "50% 62%"
+      }
     ]
   },
   "researchInterests": [
     {
+      "id": "van-der-waals-magnetics",
       "title": "Van der Waals Magnetics & Skyrmion Physics",
       "description": "Actively pursued in my undergraduate thesis: micromagnetic simulation of skyrmion and bubble-domain nucleation in Fe₃GaTe₂."
     },
     {
+      "id": "magneto-optical-electrical-characterization",
       "title": "Magneto-Optical & Electrical Characterization",
       "description": "Developed through my BRIN internship: polar MOKE analysis and Keithley-based I–V/FET measurement instrumentation."
     }
   ],
+  "researchThesis": {
+    "badge": "Undergraduate Thesis · Active Research",
+    "title": "Micromagnetic Simulation of Skyrmion Nucleation in Fe₃GaTe₂",
+    "intro": "Fe₃GaTe₂ (FGaT) is a van der Waals ferromagnet with strong perpendicular magnetic anisotropy and a Curie temperature near room temperature, making it a strong candidate host for room-temperature skyrmions. My thesis uses GPU-accelerated micromagnetic simulation (MuMax3, solving the Landau–Lifshitz–Gilbert equation) to study skyrmion and bubble-domain nucleation in FGaT thin films under field-cooling protocols, with interfacial Dzyaloshinskii–Moriya interaction (DMI) included via an adjacent heavy-metal/Au layer.",
+    "tags": [
+      "MuMax3",
+      "GPU Cluster",
+      "LLG Equation",
+      "Field-Cooling Protocols",
+      "Interfacial DMI",
+      "Van der Waals Magnets"
+    ],
+    "supervisors": "Supervised by Prof. Agung Nugroho (ITB) & Dr. Joko Suwardy (BRIN)",
+    "benchmarkIntro": "Before running FGaT-specific studies, the same MuMax3 pipeline was validated against literature behavior for materials spanning soft ferromagnets to skyrmion-hosting and interfacial-DMI multilayer systems.",
+    "statusChallenges": [
+      "Benchmark validation against literature hysteresis behavior completed across 9+ reference magnetic systems.",
+      "Baseline FGaT hysteresis and bubble-domain nucleation established under field-cooling.",
+      "Currently investigating skyrmion metastability near κ ≈ 0.48 (the ratio of DMI energy to the geometric-mean exchange/anisotropy energy), where bubble and skyrmion phases compete.",
+      "Next: thickness-dependent domain structure sweep and strain-coupling effects at the Au/FGaT interface."
+    ]
+  },
+  "projects": [
+    {
+      "id": "kerr-contrast-roi-analyzer",
+      "title": "Kerr Contrast ROI Analyzer for MOKE Video Experiments",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built this GUI to analyze the Region of Interest (ROI) in the Magnetic-Optic Kerr Microscopy video to study the Kerr contrast during magnetic field sweeps. This application provides real-time video preview, interactive ROI selection, automatic frame processing, and data visualization for magneto-optical research applications. I built this with Python, OpenCV, numpy, pandas, matplotlib, and the tkinter module for the GUI.",
+      "images": [
+        {
+          "src": "media/projects/kerr.png",
+          "alt": "Kerr contrast analyzer: microscopy frame with the selected region beside its intensity plot",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/Kerr-Contrast-ROI-Analyzer-for-MOKE-Video-Experiments"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "OpenCV",
+        "MOKE",
+        "Tkinter",
+        "Data Visualization",
+        "GUI"
+      ]
+    },
+    {
+      "id": "keithley-2450-smu-i",
+      "title": "Keithley 2450 SMU I-V Curve Measurement Application",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built a modular, fully configurable GUI application for I-V curve measurements using the Keithley 2450 Source Measure Unit (SMU) through a GPIB interface. The application lets users perform voltage sweeps, measure currents, calculate resistances, and visualize I-V curves in real time. It was tested on a diode, and the results closely matched the SMU data, with the I-V curve updating smoothly and accurately.",
+      "images": [
+        {
+          "src": "media/projects/keithley-iv.png",
+          "alt": "I-V measurement window with sweep settings and plot area",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/Keithley-2450-I-V-Measurement-Program"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "Keithley 2450",
+        "GPIB",
+        "I-V Measurement",
+        "Tkinter",
+        "Real-time Visualization"
+      ]
+    },
+    {
+      "id": "keithley-2450-smu-fet",
+      "title": "Keithley 2450 SMU FET Measurement Application",
+      "status": "done",
+      "category": "instrumentation",
+      "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I also built a multi-threaded GUI application using Tkinter to automate the electrical characterization of Field-Effect Transistors (FETs). The application uses the pyvisa library to communicate with Keithley 2450 SourceMeter instruments via GPIB, running programmable ID-VD and ID-VG voltage sweeps in background threads to keep the interface responsive. As the sweeps run, the application logs voltage and current data to CSV files using Pandas and provides live, real-time visual feedback of the measurements via dynamic Matplotlib plots.",
+      "images": [
+        {
+          "src": "media/projects/keithley-fet.png",
+          "alt": "FET measurement window with GPIB settings and current limits",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/FET-measurement"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Python",
+        "FET Characterization",
+        "Keithley 2450",
+        "Multi-threading",
+        "PyVISA",
+        "Matplotlib"
+      ]
+    },
+    {
+      "id": "interactive-double-pendulum-laboratory",
+      "title": "Interactive Double-Pendulum Laboratory: A C++ GUI Simulation and Control System",
+      "status": "done",
+      "category": "academic",
+      "description": "I built a digital and interactive double-pendulum laboratory in C++ using ImGui and SFML, integrating physics, control engineering, and real-time visualization. It simulates nonlinear dynamics and allows users to switch between uncontrolled, passive, PID, and LQR controllers. The ImGui-based GUI enables live parameter tuning, while custom charts plot angles, angular velocities, torques, and energy with axis-aware scaling. The pendulum's motion and trail are rendered using SFML. In addition to being a powerful simulator, the platform also serves as an experimental tool, automatically running method comparisons, exporting data in CSV format, capturing screenshots, and performing grid search optimization to find optimal initial conditions.\n\nThrough this project, I learned that the double-pendulum system is highly nonlinear and very sensitive to its starting conditions. Large angles lead to chaotic motion, while small angles cause only mild swings. To manage this instability, I found that active control methods such as LQR and PID were much faster and more effective at restoring balance than passive damping. Of the active methods, LQR worked best because it stabilized the system quickly and reliably, with less overshoot and fewer actuator problems than PID.",
+      "images": [
+        {
+          "src": "media/projects/double-pendulum.png",
+          "alt": "Double-pendulum simulator with angle and torque plots and control panels",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [
+        {
+          "id": "source-code",
+          "label": "Source Code",
+          "url": "https://github.com/dietrichtarigan/double-pendulum-control-sim"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "C++",
+        "Control Systems",
+        "LQR",
+        "PID",
+        "ImGui",
+        "SFML",
+        "Nonlinear Dynamics"
+      ]
+    },
+    {
+      "id": "iot-based-smart-health",
+      "title": "IoT-Based Smart Health Monitoring System",
+      "status": "done",
+      "category": "academic",
+      "description": "I led a cross-disciplinary team to design and build an IoT-based smart health monitoring system that bridges hardware sensing, embedded programming, and web-based data visualization. The system integrates multiple environmental and motion sensors—including pressure, temperature, humidity, and an Inertial Measurement Unit (IMU)—connected to an ESP32 microcontroller for real-time data acquisition and wireless transmission.\n\nThe core challenge was not just collecting sensor data, but making it meaningful and actionable. We built a real-time web dashboard that visualizes the incoming data streams and incorporates AI-driven risk analysis to detect abnormal patterns and generate health alerts. This required careful coordination between firmware development, network protocols, backend processing, and frontend design.\n\nThrough this project, I learned how to manage technical complexity across multiple domains—from low-level sensor calibration and microcontroller programming to cloud integration and user interface design. It was also my first experience leading a team through the full product development cycle, from initial concept and prototyping to final deployment and testing. The project taught me that successful IoT systems depend as much on thoughtful system architecture and data interpretation as they do on individual component performance.",
+      "images": [
+        {
+          "src": "media/projects/iot-health-dashboard.png",
+          "alt": "Health monitoring web dashboard with patient status and sensor data",
+          "focus": "0% 0%"
+        },
+        {
+          "src": "media/projects/iot-health-hardware.jpg",
+          "alt": "Sensor and microcontroller hardware of the health monitoring system",
+          "focus": "50% 70%"
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "IoT",
+        "ESP32",
+        "Embedded Systems",
+        "Web Dashboard",
+        "AI",
+        "Sensors",
+        "Real-time Data",
+        "Team Leadership"
+      ]
+    },
+    {
+      "id": "end-to-end-smart",
+      "title": "End-to-End Smart Temperature Control System with Real-Time PID Tuning",
+      "status": "done",
+      "category": "academic",
+      "description": "I designed and built an End-to-End Smart Temperature Control System prototype as a final project for the Instrumentation Systems & Measurement Methods course, developing both hardware and software independently from scratch. The system integrates temperature sensing using an Arduino Uno, a Wheatstone bridge, and operational amplifiers for data acquisition, along with a custom-implemented PID (Proportional-Integral-Derivative) control algorithm directly coded on the microcontroller.\n\nTo ensure highly accurate and adaptive temperature readings, I applied a Moving Average Filter and real-time linear regression, and developed an interactive dashboard that visualizes temperature dynamics and enables on-the-fly PID parameter tuning from the user interface. The entire system is engineered to achieve high-precision temperature stabilization, emphasizing automation, flexibility, and real-time control optimization.",
+      "images": [
+        {
+          "src": "media/projects/temperature-hardware.jpg",
+          "alt": "Temperature controller enclosure with LCD readout and two push buttons",
+          "focus": "50% 58%"
+        },
+        {
+          "src": "media/projects/temperature-response.png",
+          "alt": "Measured temperature response plot",
+          "focus": "0% 0%"
+        },
+        {
+          "src": "media/projects/temperature-dashboard.png",
+          "alt": "Temperature control dashboard with live plot and PID settings",
+          "focus": "0% 0%"
+        }
+      ],
+      "links": [],
+      "updates": [],
+      "tags": [
+        "Arduino",
+        "PID Control",
+        "Instrumentation",
+        "Real-time Systems",
+        "Signal Processing",
+        "Embedded C",
+        "Data Visualization"
+      ]
+    },
+    {
+      "id": "past-projects-portfolio",
+      "title": "Past Projects Portfolio",
+      "status": "done",
+      "category": "archive",
+      "description": "A comprehensive collection of additional projects and technical work across various domains including research, embedded systems, and software development.",
+      "images": [],
+      "links": [
+        {
+          "id": "view-projects",
+          "label": "View Projects",
+          "url": "https://docs.google.com/document/d/1HrwtWMSKBBT52-ppdkJD0z8S_3enau5sti-rqnimp20/edit?usp=sharing"
+        }
+      ],
+      "updates": [],
+      "tags": [
+        "Portfolio",
+        "Research",
+        "Projects"
+      ]
+    }
+  ],
   "experience": [
     {
+      "id": "incoming-research-intern",
       "title": "Incoming Research Intern",
       "organization": "AMEX Lab (Advanced Materials and Extreme Conditions), POSTECH",
+      "start": "",
+      "end": "",
       "description": "Will be conducting research on transport measurements in topological and van der Waals magnetic materials, under Prof. Jun Sung Kim."
     },
     {
+      "id": "research-intern",
       "title": "Research Intern",
       "organization": "BRIN",
+      "start": "",
+      "end": "",
       "description": "Developed a Python instrumentation suite for the Keithley 2450 SMU (GPIB/PyVISA) for automated I–V and FET characterization; built an OpenCV-based ROI analyzer for polar MOKE video measurements of van der Waals magnetic thin films; assisted with Helmholtz coil calibration for out-of-plane field control."
     },
     {
+      "id": "teaching-assistant",
       "title": "Teaching Assistant",
       "organization": "Electromagnetic Fields",
+      "start": "",
+      "end": "",
       "description": "Supported undergraduate tutorial sessions and problem-solving discussions in introductory electromagnetics."
     },
     {
+      "id": "laboratory-assistant",
       "title": "Laboratory Assistant",
       "organization": "Introductory Physics 1",
+      "start": "",
+      "end": "",
       "description": "Helped with experiment preparation, student guidance, basic calibration checks, and lab session support."
     },
     {
+      "id": "leadership-and-outreach",
       "title": "Leadership and Outreach",
       "organization": "CareerHIMAFI & GRAVITON",
+      "start": "",
+      "end": "",
       "description": "Contributed to student initiatives through CareerHIMAFI and helped lead a quantum-technology-themed student magazine, GRAVITON."
     }
   ],
+  "organizations": [],
+  "music": {
+    "intro": "",
+    "concerts": [],
+    "tracks": []
+  },
   "skillGroups": [
     {
+      "id": "simulation",
       "title": "Simulation",
-      "icon": "Cpu",
       "items": [
         "MuMax3 (GPU micromagnetics)",
         "LLG equation solvers",
@@ -68,8 +326,8 @@
       ]
     },
     {
+      "id": "programming",
       "title": "Programming",
-      "icon": "Code2",
       "items": [
         "Python (NumPy, pandas, matplotlib, OpenCV, PyVISA)",
         "C++ (ImGui, SFML)",
@@ -77,8 +335,8 @@
       ]
     },
     {
+      "id": "experimental",
       "title": "Experimental",
-      "icon": "FlaskConical",
       "items": [
         "Polar MOKE microscopy",
         "I–V & FET characterization",
@@ -86,8 +344,8 @@
       ]
     },
     {
+      "id": "tools",
       "title": "Tools",
-      "icon": "Wrench",
       "items": [
         "Git",
         "LaTeX",
@@ -98,11 +356,13 @@
   ],
   "coursework": [
     {
+      "id": "modern-topics-in-condensed",
       "title": "Modern Topics in Condensed Matter Physics",
       "issuer": "University of Colorado Boulder · Coursera",
       "link": "https://coursera.org/share/2d823502665ba69e4ee7b201d0035a30"
     },
     {
+      "id": "introduction-to-quantum-information",
       "title": "Introduction to Quantum Information",
       "issuer": "KAIST · Coursera",
       "link": "https://coursera.org/share/d08361620156673e60535ddf44f5ec37"
@@ -118,81 +378,12 @@
     ],
     "closing": "As it was in the beginning, is now, and ever shall be. World without end. Amen."
   },
-  "researchThesis": {
-    "badge": "Undergraduate Thesis · Active Research",
-    "title": "Micromagnetic Simulation of Skyrmion Nucleation in Fe₃GaTe₂",
-    "intro": "Fe₃GaTe₂ (FGaT) is a van der Waals ferromagnet with strong perpendicular magnetic anisotropy and a Curie temperature near room temperature, making it a strong candidate host for room-temperature skyrmions. My thesis uses GPU-accelerated micromagnetic simulation (MuMax3, solving the Landau–Lifshitz–Gilbert equation) to study skyrmion and bubble-domain nucleation in FGaT thin films under field-cooling protocols, with interfacial Dzyaloshinskii–Moriya interaction (DMI) included via an adjacent heavy-metal/Au layer.",
-    "tags": ["MuMax3", "GPU Cluster", "LLG Equation", "Field-Cooling Protocols", "Interfacial DMI", "Van der Waals Magnets"],
-    "supervisors": "Supervised by Prof. Agung Nugroho (ITB) & Dr. Joko Suwardy (BRIN)",
-    "benchmarkIntro": "Before running FGaT-specific studies, the same MuMax3 pipeline was validated against literature behavior for materials spanning soft ferromagnets to skyrmion-hosting and interfacial-DMI multilayer systems.",
-    "statusChallenges": [
-      "Benchmark validation against literature hysteresis behavior completed across 9+ reference magnetic systems.",
-      "Baseline FGaT hysteresis and bubble-domain nucleation established under field-cooling.",
-      "Currently investigating skyrmion metastability near κ ≈ 0.48 (the ratio of DMI energy to the geometric-mean exchange/anisotropy energy), where bubble and skyrmion phases compete.",
-      "Next: thickness-dependent domain structure sweep and strain-coupling effects at the Au/FGaT interface."
-    ]
-  },
-  "projects": {
-    "instrumentation": [
-      {
-        "imageKey": "kerr",
-        "title": "Kerr Contrast ROI Analyzer for MOKE Video Experiments",
-        "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built this GUI to analyze the Region of Interest (ROI) in the Magnetic-Optic Kerr Microscopy video to study the Kerr contrast during magnetic field sweeps. This application provides real-time video preview, interactive ROI selection, automatic frame processing, and data visualization for magneto-optical research applications. I built this with Python, OpenCV, numpy, pandas, matplotlib, and the tkinter module for the GUI.",
-        "tags": ["Python", "OpenCV", "MOKE", "Tkinter", "Data Visualization", "GUI"],
-        "links": [{ "label": "Source Code", "url": "https://github.com/dietrichtarigan/Kerr-Contrast-ROI-Analyzer-for-MOKE-Video-Experiments" }]
-      },
-      {
-        "imageKey": "iv",
-        "title": "Keithley 2450 SMU I-V Curve Measurement Application",
-        "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I built a modular, fully configurable GUI application for I-V curve measurements using the Keithley 2450 Source Measure Unit (SMU) through a GPIB interface. The application lets users perform voltage sweeps, measure currents, calculate resistances, and visualize I-V curves in real time. It was tested on a diode, and the results closely matched the SMU data, with the I-V curve updating smoothly and accurately.",
-        "tags": ["Python", "Keithley 2450", "GPIB", "I-V Measurement", "Tkinter", "Real-time Visualization"],
-        "links": [{ "label": "Source Code", "url": "https://github.com/dietrichtarigan/Keithley-2450-I-V-Measurement-Program" }]
-      },
-      {
-        "imageKey": "fet",
-        "title": "Keithley 2450 SMU FET Measurement Application",
-        "description": "During my internship at the National Research and Innovation Agency in Indonesia (BRIN), I also built a multi-threaded GUI application using Tkinter to automate the electrical characterization of Field-Effect Transistors (FETs). The application uses the pyvisa library to communicate with Keithley 2450 SourceMeter instruments via GPIB, running programmable ID-VD and ID-VG voltage sweeps in background threads to keep the interface responsive. As the sweeps run, the application logs voltage and current data to CSV files using Pandas and provides live, real-time visual feedback of the measurements via dynamic Matplotlib plots.",
-        "tags": ["Python", "FET Characterization", "Keithley 2450", "Multi-threading", "PyVISA", "Matplotlib"],
-        "links": [{ "label": "Source Code", "url": "https://github.com/dietrichtarigan/FET-measurement" }]
-      }
-    ],
-    "academic": [
-      {
-        "imageKey": "pendulum",
-        "title": "Interactive Double-Pendulum Laboratory: A C++ GUI Simulation and Control System",
-        "description": "I built a digital and interactive double-pendulum laboratory in C++ using ImGui and SFML, integrating physics, control engineering, and real-time visualization. It simulates nonlinear dynamics and allows users to switch between uncontrolled, passive, PID, and LQR controllers. The ImGui-based GUI enables live parameter tuning, while custom charts plot angles, angular velocities, torques, and energy with axis-aware scaling. The pendulum's motion and trail are rendered using SFML. In addition to being a powerful simulator, the platform also serves as an experimental tool, automatically running method comparisons, exporting data in CSV format, capturing screenshots, and performing grid search optimization to find optimal initial conditions.\n\nThrough this project, I learned that the double-pendulum system is highly nonlinear and very sensitive to its starting conditions. Large angles lead to chaotic motion, while small angles cause only mild swings. To manage this instability, I found that active control methods such as LQR and PID were much faster and more effective at restoring balance than passive damping. Of the active methods, LQR worked best because it stabilized the system quickly and reliably, with less overshoot and fewer actuator problems than PID.",
-        "tags": ["C++", "Control Systems", "LQR", "PID", "ImGui", "SFML", "Nonlinear Dynamics"],
-        "links": [{ "label": "Source Code", "url": "https://github.com/dietrichtarigan/double-pendulum-control-sim" }]
-      },
-      {
-        "imageKeys": ["iotHealth1", "iotHealth2"],
-        "title": "IoT-Based Smart Health Monitoring System",
-        "description": "I led a cross-disciplinary team to design and build an IoT-based smart health monitoring system that bridges hardware sensing, embedded programming, and web-based data visualization. The system integrates multiple environmental and motion sensors—including pressure, temperature, humidity, and an Inertial Measurement Unit (IMU)—connected to an ESP32 microcontroller for real-time data acquisition and wireless transmission.\n\nThe core challenge was not just collecting sensor data, but making it meaningful and actionable. We built a real-time web dashboard that visualizes the incoming data streams and incorporates AI-driven risk analysis to detect abnormal patterns and generate health alerts. This required careful coordination between firmware development, network protocols, backend processing, and frontend design.\n\nThrough this project, I learned how to manage technical complexity across multiple domains—from low-level sensor calibration and microcontroller programming to cloud integration and user interface design. It was also my first experience leading a team through the full product development cycle, from initial concept and prototyping to final deployment and testing. The project taught me that successful IoT systems depend as much on thoughtful system architecture and data interpretation as they do on individual component performance.",
-        "tags": ["IoT", "ESP32", "Embedded Systems", "Web Dashboard", "AI", "Sensors", "Real-time Data", "Team Leadership"],
-        "links": []
-      },
-      {
-        "imageKeys": ["tempControl1", "tempControl2", "tempControl3"],
-        "title": "End-to-End Smart Temperature Control System with Real-Time PID Tuning",
-        "description": "I designed and built an End-to-End Smart Temperature Control System prototype as a final project for the Instrumentation Systems & Measurement Methods course, developing both hardware and software independently from scratch. The system integrates temperature sensing using an Arduino Uno, a Wheatstone bridge, and operational amplifiers for data acquisition, along with a custom-implemented PID (Proportional-Integral-Derivative) control algorithm directly coded on the microcontroller.\n\nTo ensure highly accurate and adaptive temperature readings, I applied a Moving Average Filter and real-time linear regression, and developed an interactive dashboard that visualizes temperature dynamics and enables on-the-fly PID parameter tuning from the user interface. The entire system is engineered to achieve high-precision temperature stabilization, emphasizing automation, flexibility, and real-time control optimization.",
-        "tags": ["Arduino", "PID Control", "Instrumentation", "Real-time Systems", "Signal Processing", "Embedded C", "Data Visualization"],
-        "links": []
-      },
-      {
-        "title": "Past Projects Portfolio",
-        "description": "A comprehensive collection of additional projects and technical work across various domains including research, embedded systems, and software development.",
-        "tags": ["Portfolio", "Research", "Projects"],
-        "links": [{ "label": "View Projects", "url": "https://docs.google.com/document/d/1HrwtWMSKBBT52-ppdkJD0z8S_3enau5sti-rqnimp20/edit?usp=sharing" }]
-      }
-    ]
-  },
   "contact": {
     "heading": "Get in touch",
     "body": "If you'd like to talk about research, projects, or possible collaboration, feel free to reach out. I am also open to internship opportunities, including research internships, scientific internships, and project-based collaborations.",
     "email": "tarigandietrich@gmail.com",
     "github": "dietrichtarigan",
     "linkedin": "dietrich-tarigan-766a641b7",
-    "linkedinDisplay": "dietrich-tarigan",
     "location": "Bandung, Indonesia"
   }
 }

@@ -5,8 +5,12 @@ import ResearchProjects from "./components/ResearchProjects";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Skills from "./components/Certifications";
+import Organizations from "./components/Organizations";
+import Music from "./components/Music";
 import PersonalNote from "./components/PersonalNote";
 import Contact from "./components/Contact";
+import DraftBar from "./components/DraftBar";
+import { isDraftView } from "./content/useContent";
 
 export default function App() {
   return (
@@ -30,9 +34,12 @@ export default function App() {
             <Skills />
           </div>
         </section>
+        <Organizations />
+        <Music />
         <PersonalNote />
         <Contact />
       </main>
+      {isDraftView && <DraftBar />}
     </>
   );
 }

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useContent } from "../content/useContent";
-import { EXTERNAL } from "../lib/text";
+import { EXTERNAL } from "../lib/links";
+import { formatDate } from "../lib/text";
 
 export default function Contact() {
-  const { contact, site } = useContent();
+  const { contact, site, music, updated } = useContent();
+  const hasPlayers = music.concerts.length + music.tracks.length > 0;
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
 
@@ -47,10 +49,12 @@ export default function Contact() {
 
         <footer className="mt-24 flex flex-col gap-x-10 gap-y-3 border-t border-line pt-6 text-sm leading-relaxed text-ink-soft md:flex-row md:justify-between">
           <p>
-            © 2026 {site.name}, {contact.location}. {site.footerUpdated}.
+            © {new Date().getFullYear()} {site.name}, {contact.location}. Updated {formatDate(updated)}.
           </p>
           <p>
-            No cookies, no trackers.{" "}
+            {hasPlayers
+              ? "No cookies or trackers. YouTube and Spotify load only when you press play."
+              : "No cookies, no trackers."}{" "}
             <a href="https://github.com/dietrichtarigan/dietrichtarigan.github.io" {...EXTERNAL} className="link">
               Source code
             </a>

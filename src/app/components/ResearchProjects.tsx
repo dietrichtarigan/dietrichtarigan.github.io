@@ -28,14 +28,14 @@ const PLATES: Record<string, Plate> = {
     pixelated: true,
   },
   mnsi: {
-    src: media("mnsi-b20-poster.png"),
+    src: media("mnsi-b20-poster.webp"),
     video: media("mnsi-b20-domains.mp4"),
     alt: "Recording of helical stripe domains in MnSi evolving under field",
     caption:
       "MnSi, a B20 chiral magnet: bulk-DMI helical and conical stripes evolving under field. A classic skyrmion-lattice host.",
   },
   ptco: {
-    src: media("ptcoalox-idmi-poster.png"),
+    src: media("ptcoalox-idmi-poster.webp"),
     video: media("ptcoalox-idmi-domains.mp4"),
     alt: "Recording of in-plane magnetisation rotating in a Pt/Co/AlOx multilayer",
     caption:

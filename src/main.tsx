@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./app/App.tsx";
+import { isDraftView } from "./app/content/useContent";
 import "./styles/index.css";
 
 // Hash route: dietrichtarigan.dev/#admin opens the control dashboard. It is a
@@ -15,21 +16,25 @@ window.addEventListener("hashchange", () => {
   if (wantsAdmin() !== isAdmin) window.location.reload();
 });
 
-if (isAdmin) {
-  const robots = document.createElement("meta");
-  robots.name = "robots";
-  robots.content = "noindex";
-  document.head.append(robots);
-  document.title = "Dashboard";
-  document.documentElement.classList.remove("dark"); // The dashboard is light only.
+async function start() {
+  if (isAdmin || isDraftView) {
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.append(robots);
+  }
+  if (isAdmin) document.title = "Dashboard";
+  else if (isDraftView) await (await import("./app/content/draftView")).followDraft();
+
+  createRoot(document.getElementById("root")!).render(
+    isAdmin ? (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    ) : (
+      <App />
+    )
+  );
 }
 
-createRoot(document.getElementById("root")!).render(
-  isAdmin ? (
-    <Suspense fallback={null}>
-      <AdminApp />
-    </Suspense>
-  ) : (
-    <App />
-  )
-);
+start();

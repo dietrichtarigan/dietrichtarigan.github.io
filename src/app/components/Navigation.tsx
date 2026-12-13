@@ -8,11 +8,19 @@ const LINKS = [
   { id: "research", label: "Research" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
+  { id: "organizations", label: "Organizations" },
+  { id: "music", label: "Music" },
   { id: "contact", label: "Contact" },
 ];
 
 export default function Navigation() {
-  const { site } = useContent();
+  const { site, organizations, music } = useContent();
+  const empty = [
+    organizations.length === 0 && "organizations",
+    music.concerts.length + music.tracks.length === 0 && "music",
+  ];
+  const links = LINKS.filter((l) => !empty.includes(l.id));
+  const ids = links.map((l) => l.id).join(" ");
   const { theme, toggle } = useTheme();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -31,18 +39,19 @@ export default function Navigation() {
   }, []);
 
   useEffect(() => {
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter((el) => el !== null);
+    const order = ids.split(" ");
+    const sections = order.map((id) => document.getElementById(id)).filter((el) => el !== null);
     const inView = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? inView.add(e.target.id) : inView.delete(e.target.id)));
-        setActive(LINKS.find((l) => inView.has(l.id))?.id ?? "");
+        setActive(order.find((id) => inView.has(id)) ?? "");
       },
       { rootMargin: "-40% 0px -55% 0px" }
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [ids]);
 
   useEffect(() => {
     if (!open) return;
@@ -73,8 +82,8 @@ export default function Navigation() {
         </a>
 
         <div data-quiet className="-mr-3 flex items-center">
-          <ul className="mr-3 hidden items-center gap-7 text-[0.9375rem] md:flex">
-            {LINKS.map((link) => (
+          <ul className="mr-3 hidden items-center gap-7 text-[0.9375rem] lg:flex">
+            {links.map((link) => (
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
@@ -105,7 +114,7 @@ export default function Navigation() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="icon-button md:hidden"
+            className="icon-button lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -113,8 +122,8 @@ export default function Navigation() {
       </div>
 
       {open && (
-        <ul id="mobile-menu" className="wrap border-t border-line bg-paper pb-6 pt-3 md:hidden">
-          {LINKS.map((link) => (
+        <ul id="mobile-menu" className="wrap max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-paper pb-6 pt-3 lg:hidden">
+          {links.map((link) => (
             <li key={link.id}>
               <a
                 href={`#${link.id}`}
